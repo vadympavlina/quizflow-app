@@ -312,9 +312,9 @@ test("AI-помічник: «Перефразувати» з меню працю
   expect(errors).toEqual([]);
 });
 
-test("AI-помічник: поки AI покращує, картка розмита, видно відсоток; бали питання зберігаються", async ({ page, errors }) => {
+test("AI-помічник: поки AI покращує, питання читабельне, видно статус, редагувати не можна; бали питання зберігаються", async ({ page, errors }) => {
   const calls = [];
-  const better = { type: "single", text: "Що таке змінна в Python і для чого вона потрібна?", options: ["Іменоване посилання на значення", "Тип даних", "Цикл", "Модуль"], correct: [0] };
+  const better = { type: "single", text: "Що таке змінна в Python і для чого вона потрібна?", options: ["Іменоване посилання на значення", "Тип даних", "Цикл", "Функція"], correct: [0] };
   await page.context().route(`${WORKER}/**`, async route => {
     const req = route.request(), cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
@@ -328,16 +328,17 @@ test("AI-помічник: поки AI покращує, картка розми
   await page.goto("/constructor?id=T2");
   await openAiMenu(page);
   await page.locator('.pop [data-v="improve"]').click();
-  const cover = page.locator(".qc .ai-cover");
+  const cover = page.locator(".qc .ai-cover:not(.fl)");
   await expect(cover).toBeVisible();
   await expect(cover).toContainText("Покращую питання");
   await expect(page.locator(".qc")).toHaveClass(/ai-busy/);
-  await expect.poll(async () => parseInt(await cover.locator(".ai-cov-p").textContent(), 10)).toBeGreaterThan(5);
+  expect(await page.locator(".qc .q-text").evaluate(el => getComputedStyle(el).filter)).toBe("none");   // текст не розмито
   await expect(page.locator(".qc .rte")).toHaveJSProperty("inert", true);     // редагувати під час роботи AI не можна
   await openAiMenu(page).catch(() => {});                                       // друга дія під час роботи не стартує
   await expect(page.getByText("Питання покращено й перевірено")).toBeVisible({ timeout: 10000 });
   await expect(cover).toHaveCount(0);
   await expect(page.locator(".qc")).not.toHaveClass(/ai-busy/);
+  await expect(page.locator(".qc .ai-cover.fl.ok")).toBeVisible();                // короткий зелений спалах рамки
   await page.locator("#save-btn").click();
   await expect.poll(async () => {                                                // бали пережили заміну питання
     const q = Object.values((await readDb(page)).teachers.t1.tests.T2.questions || {})[0];
@@ -421,5 +422,58 @@ test("AI повертає «брудний» формат: варіанти-об
   await expect(page.locator("#ai-list .ai-q").nth(2).locator("li.ok")).toHaveText("Дніпро");
   await page.locator("#ai-add").click();
   await expect(page.getByText("Додано 5 питань")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("генерація: помилка AI — червона заставка з причиною, «Спробувати ще» запускає знову, «Закрити» повертає до налаштувань", async ({ page, errors }) => {
+  let fail = true;
+  await page.context().route(`${WORKER}/**`, async route => {
+    const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    if (fail) return route.fulfill({ status: 500, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: false, error: "Сервер AI не відповів" }) });
+    route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, text: ANSWER, tokens: 5, provider: "groq" }) });
+  });
+  await seed(page, db(), "t1");
+  await page.goto("/constructor?id=T2");
+  await page.locator('.tb[data-act="ai"]').click();
+  await page.locator("#ai-topic").fill("Столиці");
+  await page.locator("#ai-go").click();
+  const sp = page.locator("#ai-splash");
+  await expect(sp).toHaveAttribute("data-st", "err", { timeout: 15000 });
+  await expect(page.locator("#ai-sp-t")).toHaveText("Не вдалося скласти питання");
+  await expect(page.locator("#ai-sp-r")).toBeVisible();
+  await expect(page.locator("#ai-sp-x")).toHaveText("Закрити");
+  expect(await sp.evaluate(el => getComputedStyle(el, "::before").backgroundImage)).toContain("239, 68, 68");   // червоний контур
+  await page.screenshot({ path: "/tmp/claude-0/-home-user-QuizFlow/45fb55bb-9a1f-5088-bc4a-437be91ed82d/scratchpad/gen-err.png" });
+  fail = false;
+  await page.locator("#ai-sp-r").click();                              // спробувати ще: цього разу вдало
+  await expect(page.locator("#ai-p2")).toBeVisible({ timeout: 12000 });
+  await expect(sp).toBeHidden();
+  // закриття помилки повертає до налаштувань
+  await page.locator('[data-act="ai-back"]').click();
+  fail = true;
+  await page.locator("#ai-go").click();
+  await expect(sp).toHaveAttribute("data-st", "err", { timeout: 15000 });
+  await page.locator("#ai-sp-x").click();
+  await expect(sp).toBeHidden();
+  await expect(page.locator("#ai-p1")).toBeVisible();
+  expect(errors.filter(e => !/500|Failed to load resource/.test(e))).toEqual([]);
+});
+
+test("генерація: успіх — зелена заставка «готові» перед переглядом", async ({ page, errors }) => {
+  await page.context().route(`${WORKER}/**`, async route => {
+    const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, text: ANSWER, tokens: 5, provider: "groq" }) });
+  });
+  await seed(page, db(), "t1");
+  await page.goto("/constructor?id=T2");
+  await page.locator('.tb[data-act="ai"]').click();
+  await page.locator("#ai-topic").fill("Столиці");
+  await page.locator("#ai-go").click();
+  await expect(page.locator("#ai-splash")).toHaveAttribute("data-st", "done", { timeout: 15000 });
+  await expect(page.locator("#ai-sp-t")).toHaveText("Питання готові");
+  await expect(page.locator("#ai-sum-t")).toContainText("питан");
+  await expect(page.locator("#ai-p2")).toBeVisible({ timeout: 8000 });
   expect(errors).toEqual([]);
 });
