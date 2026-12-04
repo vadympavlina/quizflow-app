@@ -162,14 +162,14 @@ body.has-restore .body{height:calc(100vh - var(--top-h) - 45px);height:calc(100d
 .qc.ai-busy .rte-ai{visibility:hidden}
 .qc.ai-busy{cursor:progress}
 .ai-cover{position:absolute;inset:0;z-index:6;border-radius:inherit;pointer-events:auto;cursor:progress;background:rgba(255,255,255,.36);--ang:0deg;transition:opacity .35s}
-.ai-glow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;filter:blur(13px)}
-.ai-glow::before,.ai-glow::after{content:"";position:absolute;border-radius:inherit;background:conic-gradient(from var(--ang),rgba(124,58,237,.3) 0%,#8B5CF6 9%,#3B82F6 19%,#EC4899 29%,rgba(236,72,153,.28) 40%,rgba(124,58,237,.3) 100%);animation:aiRot 4.5s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.ai-glow::before{inset:-8px;padding:20px;opacity:.85}
-.ai-glow::after{inset:-18px;padding:34px;opacity:.4}
+.ai-cover::before{content:"";position:absolute;inset:-1px;padding:2px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--ang),#7C3AED,#3B82F6,#EC4899,#7C3AED);animation:aiRot 4.5s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+/* сяйво лише ззовні картки (ніби під нею): розмита заливка, вирізана по формі картки */
+.ai-glow{position:absolute;inset:-44px;padding:44px;border-radius:62px;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.ai-glow::before{content:"";position:absolute;inset:38px;border-radius:24px;background:conic-gradient(from var(--ang),#7C3AED,#3B82F6,#EC4899,#7C3AED);filter:blur(20px);opacity:.9;animation:aiRot 4.5s linear infinite}
 @property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes aiRot{to{--ang:360deg}}
-.ai-cover.ok .ai-glow::before,.ai-cover.ok .ai-glow::after{background:#10B981;animation:none}
-.ai-cover.err .ai-glow::before,.ai-cover.err .ai-glow::after{background:#EF4444;animation:none}
+.ai-cover.ok::before,.ai-cover.ok .ai-glow::before{background:#10B981;animation:none}
+.ai-cover.err::before,.ai-cover.err .ai-glow::before{background:#EF4444;animation:none}
 .ai-cover.out{opacity:0}
 .ai-cover.shake{animation:aiShake .42s ease}
 @keyframes aiShake{20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
@@ -185,7 +185,7 @@ body.has-restore .body{height:calc(100vh - var(--top-h) - 45px);height:calc(100d
 .qc.ai-fresh .opt:nth-child(1){animation-delay:.12s}.qc.ai-fresh .opt:nth-child(2){animation-delay:.2s}.qc.ai-fresh .opt:nth-child(3){animation-delay:.28s}.qc.ai-fresh .opt:nth-child(4){animation-delay:.36s}.qc.ai-fresh .opt:nth-child(n+5){animation-delay:.44s}
 @keyframes aiNew{from{opacity:0;filter:blur(4px);transform:translateY(4px);background:rgba(124,58,237,.14)}60%{background:rgba(124,58,237,.1)}to{opacity:1;filter:none;transform:none;background:transparent}}
 @keyframes aiNewO{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.qc.ai-busy .q-text,.qc.ai-busy .opt::after,.ai-glow::before,.ai-glow::after,.ai-pill svg,.qc.ai-fresh .q-text,.qc.ai-fresh .opt{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.qc.ai-busy .q-text,.qc.ai-busy .opt::after,.ai-cover::before,.ai-glow::before,.ai-pill svg,.qc.ai-fresh .q-text,.qc.ai-fresh .opt{animation:none!important}}
 .qc.anim{animation:fadeUp .22s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Перемикання питань: нова картка заїжджає з боку руху (далі — справа, назад — зліва) */
