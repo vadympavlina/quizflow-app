@@ -1,4 +1,4 @@
-// Швидке вікно «Створити гру» враховує всі типи live-гри (а не лише старі чотири) і кладе в кімнату перемішані порядок і зіставлення.
+// Сторінка налаштувань гри (куди веде кнопка «Гра») враховує всі типи live-гри (а не лише старі чотири) і кладе в кімнату перемішані порядок і зіставлення.
 import { test, expect, seed, readDb } from "./fixtures.mjs";
 
 const pair = (l, r) => ({ left: l, options: [r, "Хибно 1", "Хибно 2"], correct: 0 });
@@ -17,14 +17,14 @@ const mixed = () => ({
   ] } } } },
 });
 
-test("швидка гра: у тесті з усіма типами не входить лише зламаний порядок", async ({ page, errors }) => {
+test("гра: у тесті з усіма типами не входить лише зламаний порядок", async ({ page, errors }) => {
   await seed(page, mixed(), "t1");
   await page.goto("/tests"); await page.waitForTimeout(1500);
   await page.locator(".t-lb.live").first().click();
-  await expect(page.locator("#m-game.on")).toBeVisible();
-  await expect(page.locator("#gm-sub")).toContainText("8 пит.");
-  await expect(page.locator("#gm-note")).toContainText("1 питання не увійде");
-  await page.click("#gm-go");
+  await page.waitForURL(/live\/setup\?testId=TM/);
+  await expect(page.locator("#sum-q")).toHaveText("8");
+  await expect(page.locator("#excluded-note")).toContainText("1 питання не увійде");
+  await page.locator("#launch-btn:not([disabled])").click();
   await page.waitForURL(/live\/lobby\?code=\d{8}/);
   const db = await readDb(page), room = Object.values(db.rooms)[0];
   expect(room.questions.map(q => q.type)).toEqual(["single", "multi", "truefalse", "ordering", "matching", "text", "number", "long"]);

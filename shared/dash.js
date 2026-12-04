@@ -254,7 +254,7 @@ function openPicker(){
   };
 }
 function closePicker(){ const d = $("dx-pick"); if (!d || d.hidden) return; d.classList.remove("on"); setTimeout(() => { d.hidden = true; }, 160); }
-function launch(tid){ closePicker(); window.G?.gameModal?.(tid); }
+function launch(tid){ closePicker(); window.G?.openGameSetup?.(tid); }
 
 // ─── Делеговані дії ───────────────────────────────────────────────────
 document.addEventListener("click", e => {
@@ -268,7 +268,7 @@ document.addEventListener("click", e => {
   if (qa){
     const id = qa.dataset.id, G = window.G;
     switch (qa.dataset.dxa){
-      case "game": return G?.gameModal?.(id);
+      case "game": return G?.openGameSetup?.(id);
       case "link": return G?.qLink?.(id);
       case "edit": location.href = `constructor?id=${encodeURIComponent(id)}`; return;
       case "copy": return G?.copyLink?.(id, qa);

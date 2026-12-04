@@ -1,5 +1,5 @@
-// Музика лайв-гри: три треки однакової гучності без спотворень, вибір треку на екрані викладача зберігається
-import { test, expect, seed } from "./fixtures.mjs";
+// Музика лайв-гри: шість треків однакової гучності без спотворень, вибір треку — на сторінці налаштувань гри
+import { test, expect, seed, readDb } from "./fixtures.mjs";
 
 const room = (status = "question") => ({
   users: { t1: { role: "teacher" } }, teachers: { t1: { liveRooms: { "12345678": { key: { 0: 0 } } } } },
@@ -8,7 +8,7 @@ const room = (status = "question") => ({
     players: { p1: { nickname: "Гравець" } }, answers: {} } },
 });
 
-test("музика: три треки рендеряться без тиші, спотворень і з вирівняною гучністю", async ({ page }) => {
+test("музика: усі треки рендеряться без тиші, спотворень і з вирівняною гучністю", async ({ page }) => {
   await seed(page, room(), "t1");
   await page.goto("/live/play-teacher?code=12345678");
   const r = await page.evaluate(async () => {
@@ -31,20 +31,29 @@ test("музика: три треки рендеряться без тиші, с
   }
 });
 
-test("вибір музики: меню з трьома треками, вибір зберігається в браузері", async ({ page, errors }) => {
-  await seed(page, room(), "t1");
+test("налаштування гри: шість треків, вибір і прев'ю, обраний трек потрапляє в кімнату", async ({ page, errors }) => {
+  await seed(page, { users: { t1: { role: "teacher" } },
+    teachers: { t1: { tests: { T1: { title: "Тест", status: "published", createdAt: Date.now(), questions: [{ id: "a", type: "single", text: "Питання", options: ["A", "B"], correct: 0 }] } } } } }, "t1");
+  await page.goto("/live/setup?testId=T1");
+  await expect(page.locator(".trk")).toHaveCount(6);
+  await expect(page.locator('.trk-pick[aria-checked="true"]')).toContainText("Драйв");
+  await page.locator('.trk-pick[data-pick="jazz"]').click();
+  await expect(page.locator('.trk-pick[aria-checked="true"]')).toContainText("Джаз");
+  await expect(page.locator('.trk-play.on')).toHaveCount(1);          // вибір одразу вмикає прев'ю
+  await page.locator('.trk-play.on').click();
+  await expect(page.locator('.trk-play.on')).toHaveCount(0);
+  await page.locator("#launch-btn:not([disabled])").click();
+  await page.waitForURL(/live\/lobby\?code=\d{8}/);
+  const room = Object.values((await readDb(page)).rooms)[0];
+  expect(room.music).toBe("jazz");
+  expect(errors.filter(e => !/lobby|bad params/.test(e))).toEqual([]);
+});
+
+test("екран викладача: музика береться з кімнати, меню вибору в грі немає", async ({ page, errors }) => {
+  const d = room(); d.rooms["12345678"].music = "epic";
+  await seed(page, d, "t1");
   await page.goto("/live/play-teacher?code=12345678");
-  await expect(page.locator("#mus-name")).toHaveText("Драйв");
-  await page.locator("#mus-btn").click();
-  await expect(page.locator(".mus-it")).toHaveCount(3);
-  await expect(page.locator('.mus-it[aria-checked="true"]')).toContainText("Драйв");
-  await page.locator('.mus-it[data-id="lofi"]').click();
-  await expect(page.locator("#mus-pop")).toBeHidden();
-  await expect(page.locator("#mus-name")).toHaveText("Лоу-фай");
-  // вибір лежить у localStorage і підхоплюється при наступному відкритті гри
-  expect(await page.evaluate(() => localStorage.getItem("qf-live-track"))).toContain("lofi");
-  await page.locator("#mus-btn").click();
-  await page.keyboard.press("Escape");
-  await expect(page.locator("#mus-pop")).toBeHidden();
+  await expect(page.locator("#stage")).toBeVisible();
+  await expect(page.locator("#mus-btn")).toHaveCount(0);
   expect(errors).toEqual([]);
 });

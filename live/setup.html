@@ -75,6 +75,15 @@
   .choice small{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-2);line-height:1.4}
 
   /* ── Оформлення ── */
+  .tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .trk{position:relative}
+  .trk-pick{width:100%;text-align:left;padding:13px 56px 13px 15px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--card);cursor:pointer;transition:border-color .15s, background .15s}
+  .trk-pick b{display:block;font-size:14.5px}
+  .trk-pick small{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-2);line-height:1.35}
+  .trk-pick[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .trk-play{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:#fff;display:grid;place-items:center;color:var(--accent);cursor:pointer;transition:background .15s,color .15s}
+  .trk-play:hover{background:var(--accent-soft)}
+  .trk-play.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:8px}
   .sw{aspect-ratio:1;border-radius:11px;border:0;padding:0;cursor:pointer;position:relative;transition:transform .12s, box-shadow .15s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
   .sw:hover{transform:translateY(-2px)}
@@ -138,6 +147,7 @@
     .page{padding:16px 16px 40px}
     .cta{padding-left:16px;padding-right:16px}
     .choice{grid-template-columns:1fr}
+    .tracks{grid-template-columns:1fr 1fr}
     .seg{display:grid;grid-template-columns:repeat(6,1fr);width:100%}
     .seg button{padding:9px 0}
     .lv-card{padding:16px}
@@ -205,7 +215,12 @@
       </section>
 
       <section class="lv-card">
-        <h2 class="lv-card-h"><span class="n">4</span>Опції</h2>
+        <h2 class="lv-card-h"><span class="n">4</span>Музика <small>грає на екрані викладача під час питань</small></h2>
+        <div class="tracks" id="tracks" role="radiogroup" aria-label="Музика"></div>
+      </section>
+
+      <section class="lv-card">
+        <h2 class="lv-card-h"><span class="n">5</span>Опції</h2>
         <div class="opts" id="opts"></div>
       </section>
     </div>
@@ -242,6 +257,7 @@
   </div>
 </div>
 
+<script src="music.js?v=2"></script>
 <script type="module">
 import { PLAY_HOME,
   db, ref, get, update, requireTeacher, requirePerm, readParams, fatal, toast, safeStore,
@@ -356,6 +372,7 @@ const state = {
   shuffle: saved.shuffle ?? true,
   shuffleQ: saved.shuffleQ ?? false,
   podium: saved.podium ?? true,
+  music: window.QFMusic.tracks[saved.music] ? saved.music : "drive",
 };
 const persist = () => safeStore.set("qf-live-setup", state);
 const hasFreeform = questions.some(q => q.type === "text" || q.type === "number" || q.type === "long");
@@ -427,6 +444,32 @@ $("opts").innerHTML = OPTS.map(o => `<button type="button" class="opt" role="swi
 const renderOpts = () => document.querySelectorAll(".opt").forEach(b => b.setAttribute("aria-checked", !!state[b.dataset.k]));
 $("opts").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (!b) return; state[b.dataset.k] = !state[b.dataset.k]; persist(); renderOpts(); });
 
+// ─── Музика: вибір треку й прев'ю (грає не довше 15 с) ───────────────
+const PLAY_IC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"/></svg>';
+const STOP_IC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+let prevCtx = null, prevMaster = null, prevStop = null, prevTimer = 0, prevId = null;
+function renderTracks() {
+  $("tracks").innerHTML = QFMusic.order.map(id => { const t = QFMusic.tracks[id], on = prevId === id;
+    return `<div class="trk"><button type="button" class="trk-pick" role="radio" aria-checked="${state.music === id}" data-pick="${id}"><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></button>`
+      + `<button type="button" class="trk-play${on ? " on" : ""}" data-play="${id}" aria-label="${on ? "Зупинити" : "Послухати"}: ${esc(t.name)}" title="${on ? "Зупинити" : "Послухати"}">${on ? STOP_IC : PLAY_IC}</button></div>`; }).join("");
+}
+function stopPreview() { if (prevStop) { prevStop(); prevStop = null; } clearTimeout(prevTimer); prevId = null; renderTracks(); }
+function playPreview(id) {
+  stopPreview();
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !QFMusic.tracks[id]) return;
+  if (!prevCtx) { prevCtx = new AC(); prevMaster = prevCtx.createGain(); prevMaster.gain.value = 0.7; prevMaster.connect(prevCtx.destination); }
+  prevCtx.resume().then(() => {
+    prevStop = QFMusic.tracks[id].start(prevCtx, prevMaster); prevId = id; renderTracks();
+    prevTimer = setTimeout(stopPreview, 15000);
+  }).catch(() => {});
+}
+$("tracks").addEventListener("click", (e) => {
+  const pl = e.target.closest("[data-play]"), pk = e.target.closest("[data-pick]");
+  if (pl) { prevId === pl.dataset.play ? stopPreview() : playPreview(pl.dataset.play); return; }
+  if (pk) { state.music = pk.dataset.pick; persist(); renderTracks(); playPreview(pk.dataset.pick); }
+});
+window.addEventListener("pagehide", stopPreview);
+
 // ─── Підсумок ──────────────────────────────────────────────────────────
 function renderSummary() {
   $("sum-q").textContent = questions.length;
@@ -437,7 +480,7 @@ function renderSummary() {
   $("sum-score").textContent = state.scoring === "speed" ? "швидкість" : "точність";
 }
 
-renderTime(); renderScoring(); renderTheme(); renderOpts();
+renderTime(); renderScoring(); renderTheme(); renderOpts(); renderTracks();
 
 // ─── Створення кімнати ─────────────────────────────────────────────────
 const launchBtn = $("launch-btn");
@@ -482,6 +525,7 @@ async function createRoom() {
         timePerQ: state.time, scoring: state.scoring,
         theme: { grad: state.grad, pat: state.pat },
         options: { shuffle: !!state.shuffle, shuffleQ: !!state.shuffleQ, podium: !!state.podium },
+        music: state.music,
         // У публічну кімнату — лише текст і варіанти. Ні відповідей, ні навіть
         // КІЛЬКОСТІ правильних (інакше її видно в DevTools).
         questions: list.map(q => ({ id: q.id || "", type: q.type || "single", text: q.text || "", options: q.options || null, lefts: q.type === "matching" ? q.lefts : null })),
