@@ -35,73 +35,92 @@
 <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800;900&family=Geist+Mono:wght@500;600;700;800&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="live-ui.css?v=3">
 <style>
-  .page{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:22px 28px 40px}
-  .lv-head{margin-bottom:22px}
+  .page{position:relative;z-index:1;max-width:1320px;margin:0 auto;padding:clamp(10px,2vh,20px) 24px clamp(14px,2.2vh,28px)}
+  .lv-head{margin-bottom:clamp(8px,1.6vh,16px)}
   .lv-head .back{margin-left:auto}
 
-  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
-  .stack{display:flex;flex-direction:column;gap:16px;min-width:0}
-  .aside{position:sticky;top:18px;display:flex;flex-direction:column;gap:14px}
+  /* Усе на одному екрані: тест угорі, дві колонки налаштувань і прев'ю з кнопкою справа */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 340px;gap:clamp(10px,1.7vh,16px) 18px;align-items:start}
+  .layout > .test-card{grid-column:1 / 3}
+  .col{display:flex;flex-direction:column;gap:clamp(10px,1.7vh,16px);min-width:0}
+  .aside{grid-column:3;grid-row:1 / 3;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px)}
+  .layout .lv-card{padding:clamp(10px,1.8vh,18px) 18px}
+  .layout .lv-card-h{margin-bottom:clamp(8px,1.4vh,13px)}
 
   /* ── Тест ── */
-  .test-card{display:flex;gap:16px;align-items:flex-start}
-  .test-card .ico{width:48px;height:48px;border-radius:13px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+  .test-card{display:flex;gap:14px;align-items:center}
+  .test-card .ico{width:42px;height:42px;border-radius:13px;background:var(--accent);color:#fff;display:grid;place-items:center;flex:0 0 auto}
   .test-card .l{font-size:12.5px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em}
-  .test-card h1{margin:3px 0 10px;font-size:22px;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
+  .test-card h1{margin:2px 0 6px;font-size:20px;line-height:1.25;letter-spacing:-.015em;overflow-wrap:anywhere}
   .test-card .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .test-card .lv-notice{margin-top:12px}
+  .test-card .lv-notice{margin-top:8px}
 
   /* ── Час ── */
   .time-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .seg{display:inline-flex;padding:4px;gap:4px;background:var(--card-2);border-radius:13px;border:1px solid var(--line);flex-wrap:wrap}
-  .seg button{border:0;background:transparent;padding:9px 14px;border-radius:9px;font:700 14px var(--mono);color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s}
+  .seg button{border:0;background:transparent;padding:7px 12px;border-radius:9px;font:700 14px var(--mono);color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s}
   .seg button:hover{color:var(--ink)}
   .seg button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(29,25,48,.14)}
   .stepper{display:inline-flex;align-items:center;border:1.5px solid var(--line-2);border-radius:13px;overflow:hidden;background:var(--card)}
-  .stepper button{width:40px;height:44px;border:0;background:transparent;font-size:18px;font-weight:700;color:var(--ink-2);cursor:pointer}
+  .stepper button{width:38px;height:38px;border:0;background:transparent;font-size:18px;font-weight:700;color:var(--ink-2);cursor:pointer}
   .stepper button:hover{background:var(--card-2);color:var(--accent)}
-  .stepper input{width:58px;height:44px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font:700 16px var(--mono);outline:none;-moz-appearance:textfield}
+  .stepper input{width:54px;height:38px;border:0;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font:700 16px var(--mono);outline:none;-moz-appearance:textfield}
   .stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
   .stepper.bad{border-color:var(--bad)}
-  .time-note{font-size:12.5px;color:var(--ink-3);margin-top:10px}
+  .time-note{font-size:12.5px;color:var(--ink-3);margin-top:8px}
 
   /* ── Бали ── */
   .choice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .choice button{position:relative;text-align:left;padding:14px 16px 14px 46px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--card);cursor:pointer;transition:border-color .15s, background .15s}
-  .choice button::before{content:"";position:absolute;left:16px;top:16px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line-2);background:#fff;transition:border .15s}
+  .choice button{position:relative;text-align:left;padding:10px 12px 10px 40px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--card);cursor:pointer;transition:border-color .15s, background .15s}
+  .choice button::before{content:"";position:absolute;left:13px;top:13px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line-2);background:#fff;transition:border .15s}
   .choice button.on{border-color:var(--accent);background:var(--accent-soft)}
   .choice button.on::before{border:6px solid var(--accent)}
   .choice b{display:block;font-size:14.5px}
-  .choice small{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-2);line-height:1.4}
+  .choice small{display:block;margin-top:2px;font-size:12px;color:var(--ink-2);line-height:1.35}
 
   /* ── Оформлення ── */
-  .tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .trk{position:relative}
-  .trk-pick{width:100%;text-align:left;padding:13px 56px 13px 15px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--card);cursor:pointer;transition:border-color .15s, background .15s}
-  .trk-pick b{display:block;font-size:14.5px}
-  .trk-pick small{display:block;margin-top:3px;font-size:12.5px;color:var(--ink-2);line-height:1.35}
+  .trk-pick{width:100%;text-align:left;padding:9px 46px 9px 13px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--card);cursor:pointer;transition:border-color .15s, background .15s}
+  .trk-pick b{display:block;font-size:14px}
+  .trk-pick small{display:block;margin-top:1px;font-size:12px;color:var(--ink-2);line-height:1.35}
   .trk-pick[aria-checked="true"]{border-color:var(--accent);background:var(--accent-soft)}
-  .trk-play{position:absolute;right:11px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:#fff;display:grid;place-items:center;color:var(--accent);cursor:pointer;transition:background .15s,color .15s}
+  .trk-play{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:1px solid var(--line-2);background:#fff;display:grid;place-items:center;color:var(--accent);cursor:pointer;transition:background .15s,color .15s}
   .trk-play:hover{background:var(--accent-soft)}
   .trk-play.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:8px}
-  .sw{aspect-ratio:1;border-radius:11px;border:0;padding:0;cursor:pointer;position:relative;transition:transform .12s, box-shadow .15s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:7px}
+  .sw{aspect-ratio:1;border-radius:9px;border:0;padding:0;cursor:pointer;position:relative;transition:transform .12s, box-shadow .15s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
   .sw:hover{transform:translateY(-2px)}
   .sw.on{box-shadow:0 0 0 2px var(--card), 0 0 0 4.5px var(--accent)}
   .sw.on::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(-50%,-62%) rotate(45deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
   .sw.none{background:var(--card-2);color:var(--ink-3);font-size:18px;box-shadow:inset 0 0 0 1.5px var(--line-2)}
-  .sub-l{font-size:12.5px;font-weight:600;color:var(--ink-3);margin:16px 0 8px;display:flex;justify-content:space-between}
+  .sub-l{font-size:12.5px;font-weight:600;color:var(--ink-3);margin:12px 0 7px;display:flex;justify-content:space-between}
   .sub-l:first-of-type{margin-top:0}
   .sub-l b{color:var(--ink-2);font-weight:600}
 
   /* ── Опції ── */
   .opts{display:flex;flex-direction:column}
-  .opt{display:flex;align-items:center;gap:14px;padding:12px 2px;border:0;background:none;text-align:left;cursor:pointer;border-top:1px solid var(--line)}
+  .opt{display:flex;align-items:center;gap:12px;padding:8px 2px;border:0;background:none;text-align:left;cursor:pointer;border-top:1px solid var(--line)}
   .opt:first-child{border-top:0;padding-top:0}
   .opt:last-child{padding-bottom:0}
-  .opt .ico{width:36px;height:36px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:0 0 auto}
-  .opt .t{font-weight:600;font-size:14.5px}
-  .opt .s{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+  .opt .ico{width:32px;height:32px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:0 0 auto}
+  .opt .t,.opt .s{display:block}
+  .opt .t{font-weight:600;font-size:14px}
+  .opt .s{font-size:12px;color:var(--ink-3);margin-top:1px;line-height:1.3}
+  /* Низькі екрани (ноутбуки): без пояснень під пунктами (вони в підказках при наведенні) — усе вміщається без прокрутки */
+  @media (max-height:980px) and (min-width:1001px){
+    .opt .s,.choice small,.trk-pick small,.time-note:not(.warn),.test-card .chips{display:none}
+    .sub-l{margin-top:8px}
+    .seg{gap:2px;padding:3px}.seg button{padding:6px 7px;font-size:13px}
+    .choice button{padding:9px 12px 9px 38px}.choice button::before{top:11px}
+    .trk-pick{padding-top:11px;padding-bottom:11px}
+    .opt{padding:6px 2px}
+    .swatches{grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:5px}.sw{border-radius:7px}
+    .preview{aspect-ratio:16/8}
+    .test-card .lv-notice{padding:6px 10px;font-size:12px;margin-top:6px}
+    .time-row{flex-wrap:nowrap}
+  }
+  @media (pointer:coarse){.swatches{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))!important}}
   .switch{margin-left:auto;width:42px;height:24px;border-radius:999px;background:var(--line-2);position:relative;flex:0 0 auto;transition:background .2s}
   .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
   .opt[aria-checked="true"] .switch{background:var(--accent)}
@@ -113,7 +132,7 @@
   .pv-top b{color:var(--accent);display:inline-flex;align-items:center;gap:6px;font-weight:700}
   .pv-top b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);animation:blink 1.6s infinite}
   @keyframes blink{50%{opacity:.3}}
-  .preview{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;color:#fff;transition:background .35s}
+  .preview{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;color:#fff;transition:background .35s}
   .preview .pat{position:absolute;inset:0}
   .pv-body{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 18px;text-align:center}
   .pv-meta{display:flex;gap:8px;align-items:center;font:700 10px var(--mono);letter-spacing:.1em;color:rgba(255,255,255,.7)}
@@ -122,8 +141,8 @@
   .pv-q{font-weight:700;font-size:15px;line-height:1.25;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 8px rgba(0,0,0,.3)}
   .pv-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:280px;margin-top:4px}
   .pv-opts i{height:22px;border-radius:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
-  .summary{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden;margin-top:12px;border:1px solid var(--line)}
-  .summary > div{background:var(--card-2);padding:10px 12px}
+  .summary{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
+  .summary > div{background:var(--card-2);padding:8px 12px}
   .summary .k{font-size:11.5px;color:var(--ink-3);font-weight:500}
   .summary .v{font:700 15px var(--mono);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .join-hint{font-size:12.5px;color:var(--ink-3);text-align:center;line-height:1.5}
@@ -137,6 +156,7 @@
 
   @media (max-width: 1000px){
     .layout{grid-template-columns:1fr}
+    .layout > .test-card,.aside{grid-column:auto;grid-row:auto}
     .aside{position:static}
     .page{padding-bottom:110px}
     .cta{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 28px calc(12px + env(safe-area-inset-bottom));background:rgba(246,245,251,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
@@ -147,7 +167,6 @@
     .page{padding:16px 16px 40px}
     .cta{padding-left:16px;padding-right:16px}
     .choice{grid-template-columns:1fr}
-    .tracks{grid-template-columns:1fr 1fr}
     .seg{display:grid;grid-template-columns:repeat(6,1fr);width:100%}
     .seg button{padding:9px 0}
     .lv-card{padding:16px}
@@ -170,7 +189,6 @@
   </div>
 
   <div class="layout">
-    <div class="stack">
       <section class="lv-card test-card">
         <div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
         <div style="min-width:0;flex:1">
@@ -180,7 +198,7 @@
           <div class="lv-notice" id="excluded-note" hidden></div>
         </div>
       </section>
-
+    <div class="col">
       <section class="lv-card">
         <h2 class="lv-card-h"><span class="n">1</span>Час на питання</h2>
         <div class="time-row">
@@ -207,7 +225,13 @@
       </section>
 
       <section class="lv-card">
-        <h2 class="lv-card-h"><span class="n">3</span>Оформлення <small>екран у класі й телефони учнів</small></h2>
+        <h2 class="lv-card-h"><span class="n">3</span>Опції</h2>
+        <div class="opts" id="opts"></div>
+      </section>
+    </div>
+    <div class="col">
+      <section class="lv-card">
+        <h2 class="lv-card-h"><span class="n">4</span>Оформлення <small>екран у класі й телефони учнів</small></h2>
         <div class="sub-l">Фон <b id="grad-name"></b></div>
         <div class="swatches" id="grad-row" role="radiogroup" aria-label="Фон"></div>
         <div class="sub-l">Візерунок <b id="pat-name"></b></div>
@@ -215,13 +239,8 @@
       </section>
 
       <section class="lv-card">
-        <h2 class="lv-card-h"><span class="n">4</span>Музика <small>грає на екрані викладача під час питань</small></h2>
+        <h2 class="lv-card-h"><span class="n">5</span>Музика <small>грає на екрані викладача під час питань</small></h2>
         <div class="tracks" id="tracks" role="radiogroup" aria-label="Музика"></div>
-      </section>
-
-      <section class="lv-card">
-        <h2 class="lv-card-h"><span class="n">5</span>Опції</h2>
-        <div class="opts" id="opts"></div>
       </section>
     </div>
 
@@ -386,6 +405,7 @@ function renderTime(fromInput = false) {
     const on = +b.dataset.t === state.time;
     b.classList.toggle("on", on); b.setAttribute("aria-checked", on); b.setAttribute("role", "radio");
   });
+  $("time-note").classList.toggle("warn", state.time < 15 && hasFreeform);
   $("time-note").textContent = state.time < 15 && hasFreeform
     ? "У тесті є питання з введенням відповіді — учням може не вистачити часу надрукувати."
     : state.time >= 90 ? "Довгий час підходить для задач із розрахунками." : "Стандартний ритм гри: 20–30 с на питання.";
@@ -440,7 +460,7 @@ const OPTS = [
   { k:"shuffleQ", t:"Перемішати порядок питань", s:"Питання йдуть у випадковому порядку, однаковому для всіх", icon: ICON('<path d="M3 6h13M3 12h9M3 18h13"/><path d="M18 9l3 3-3 3"/>') },
   { k:"podium",   t:"Подіум у фіналі", s:"Анімований топ-3 з конфеті перед загальною таблицею", icon: ICON('<rect x="8" y="11" width="8" height="10" rx="1"/><rect x="2" y="14" width="6" height="7" rx="1"/><rect x="16" y="13" width="6" height="8" rx="1"/>') },
 ];
-$("opts").innerHTML = OPTS.map(o => `<button type="button" class="opt" role="switch" data-k="${o.k}"><span class="ico">${o.icon}</span><span><span class="t" style="display:block">${esc(o.t)}</span><span class="s" style="display:block">${esc(o.s)}</span></span><span class="switch"></span></button>`).join("");
+$("opts").innerHTML = OPTS.map(o => `<button type="button" class="opt" role="switch" data-k="${o.k}" title="${esc(o.s)}"><span class="ico">${o.icon}</span><span><span class="t">${esc(o.t)}</span><span class="s">${esc(o.s)}</span></span><span class="switch"></span></button>`).join("");
 const renderOpts = () => document.querySelectorAll(".opt").forEach(b => b.setAttribute("aria-checked", !!state[b.dataset.k]));
 $("opts").addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (!b) return; state[b.dataset.k] = !state[b.dataset.k]; persist(); renderOpts(); });
 
@@ -450,7 +470,7 @@ const STOP_IC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentCo
 let prevCtx = null, prevMaster = null, prevStop = null, prevTimer = 0, prevId = null;
 function renderTracks() {
   $("tracks").innerHTML = QFMusic.order.map(id => { const t = QFMusic.tracks[id], on = prevId === id;
-    return `<div class="trk"><button type="button" class="trk-pick" role="radio" aria-checked="${state.music === id}" data-pick="${id}"><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></button>`
+    return `<div class="trk"><button type="button" class="trk-pick" role="radio" aria-checked="${state.music === id}" data-pick="${id}" title="${esc(t.desc)}"><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></button>`
       + `<button type="button" class="trk-play${on ? " on" : ""}" data-play="${id}" aria-label="${on ? "Зупинити" : "Послухати"}: ${esc(t.name)}" title="${on ? "Зупинити" : "Послухати"}">${on ? STOP_IC : PLAY_IC}</button></div>`; }).join("");
 }
 function stopPreview() { if (prevStop) { prevStop(); prevStop = null; } clearTimeout(prevTimer); prevId = null; renderTracks(); }
@@ -480,6 +500,7 @@ function renderSummary() {
   $("sum-score").textContent = state.scoring === "speed" ? "швидкість" : "точність";
 }
 
+document.querySelectorAll("#scoring button").forEach(b => { b.title = b.querySelector("small")?.textContent || ""; });
 renderTime(); renderScoring(); renderTheme(); renderOpts(); renderTracks();
 
 // ─── Створення кімнати ─────────────────────────────────────────────────
