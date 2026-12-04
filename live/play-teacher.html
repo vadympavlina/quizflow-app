@@ -72,16 +72,6 @@
 
   .vol-wrap{display:flex;align-items:center;gap:8px;background:rgba(5,8,30,.78);border:1px solid rgba(255,255,255,.26);padding:8px 14px;border-radius:999px}
   .vol-icon{cursor:pointer;background:none;border:0;color:#fff;font-size:15px;padding:0;width:28px;min-height:32px}
-  .vol-wrap{position:relative}
-  .mus-btn{display:inline-flex;align-items:center;gap:7px;cursor:pointer;background:none;border:0;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:0 4px 0 0;min-height:32px;margin-right:2px;border-right:1px solid rgba(255,255,255,.2);padding-right:12px}
-  .mus-btn svg{flex:none}.mus-btn:hover{color:#DDD6FE}
-  .mus-pop{position:absolute;left:0;top:calc(100% + 12px);width:250px;padding:6px;border-radius:16px;background:#0B1030;border:1px solid rgba(255,255,255,.2);box-shadow:0 18px 46px rgba(0,0,0,.5);z-index:60}
-  .mus-pop[hidden]{display:none}
-  .mus-it{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;background:none;border:0;color:#fff;font:inherit;padding:10px 12px;border-radius:11px}
-  .mus-it:hover,.mus-it:focus-visible{background:rgba(167,139,250,.16)}
-  .mus-it b{display:block;font-size:14px}.mus-it small{display:block;font-size:12px;opacity:.65;margin-top:1px;font-weight:500}
-  .mus-it .ck{margin-left:auto;width:18px;height:18px;flex:none;color:#C4B5FD;opacity:0}
-  .mus-it[aria-checked="true"] .ck{opacity:1}
   .vol-slider{-webkit-appearance:none;appearance:none;width:90px;height:3px;border-radius:999px;outline:none;cursor:pointer;background:linear-gradient(90deg,rgba(196,181,253,.95) var(--vol,70%),rgba(255,255,255,.15) var(--vol,70%))}
   .vol-slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(167,139,250,.5)}
   .vol-slider::-moz-range-thumb{width:14px;height:14px;border:none;border-radius:50%;background:#fff}
@@ -391,8 +381,6 @@
   <span class="code-chip">Код <b id="code-chip">—</b></span>
   <div class="actions">
     <div class="vol-wrap">
-      <button class="mus-btn" id="mus-btn" aria-haspopup="true" aria-expanded="false" title="Музика гри"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span id="mus-name">Драйв</span></button>
-      <div class="mus-pop" id="mus-pop" role="menu" aria-label="Вибір музики" hidden></div>
       <button class="vol-icon" id="vol-icon" title="Звук (M)" aria-label="Увімкнути або вимкнути звук"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg></button>
       <input class="vol-slider" id="vol-slider" type="range" min="0" max="100" value="70" aria-label="Гучність">
     </div>
@@ -431,7 +419,7 @@
   </div>
 </div>
 
-<script src="music.js?v=1"></script>
+<script src="music.js?v=2"></script>
 <script type="module">
 const VOL_IC = {vol0:"<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"11 5 6 9 2 9 2 15 6 15 11 19 11 5\"/><line x1=\"23\" y1=\"9\" x2=\"17\" y2=\"15\"/><line x1=\"17\" y1=\"9\" x2=\"23\" y2=\"15\"/></svg>",vol1:"<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"11 5 6 9 2 9 2 15 6 15 11 19 11 5\"/></svg>",vol2:"<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"11 5 6 9 2 9 2 15 6 15 11 19 11 5\"/><path d=\"M15.54 8.46a5 5 0 010 7.07\"/></svg>",vol:"<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"11 5 6 9 2 9 2 15 6 15 11 19 11 5\"/><path d=\"M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14\"/></svg>"};
 import {
@@ -451,7 +439,7 @@ const { code } = readParams("code");
 if (!isValidCode(code)) fatal("Невірний код кімнати");
 
 // Тягнемо лише потрібні поля — без відповідей і гравців (їх дасть слухач)
-const ROOM_FIELDS = ["hostUid", "questions", "timePerQ", "scoring", "theme", "testId", "testTitle"];
+const ROOM_FIELDS = ["hostUid", "questions", "timePerQ", "scoring", "theme", "testId", "testTitle", "music"];
 const [fieldVals, keySnap] = await Promise.all([
   Promise.all(ROOM_FIELDS.map(k => get(ref(db, `rooms/${code}/${k}`)).then(s => s.val()))),
   get(ref(db, `teachers/${uid}/liveRooms/${code}/key`)).catch(() => null),
@@ -548,42 +536,14 @@ function playReveal() {
   const t = ctx.currentTime;
   [523, 659, 784, 1047].forEach((f, i) => note(ctx, _master, f, t + i * 0.08, 0.22, "triangle", 0.16, { attack: 0.01, rel: 0.1 }));
 }
-let _track = safeStore.get("qf-live-track", "drive");
-if (!QFMusic.tracks[_track]) _track = "drive";
+// Трек обирають на сторінці налаштувань гри; у кімнаті його значення лежить у room.music
+const _track = QFMusic.tracks[room.music] ? room.music : "drive";
 function startMusic() {
   stopMusic();
   const ctx = getAC(); if (!ctx || ctx.state !== "running") return;
   _musicStop = QFMusic.tracks[_track].start(ctx, _master);
 }
 function stopMusic() { if (_musicStop) { _musicStop(); _musicStop = null; } _lastTick = -1; }
-
-// Вибір музики: меню зі списком треків; зміна одразу перемикає музику, а поза питанням грає коротке прев'ю
-const CK_IC = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-let _prevT = 0;
-function paintTracks() {
-  $("mus-name").textContent = QFMusic.tracks[_track].name;
-  $("mus-pop").innerHTML = QFMusic.order.map(id => { const t = QFMusic.tracks[id];
-    return `<button class="mus-it" role="menuitemradio" aria-checked="${id === _track}" data-id="${id}"><span><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></span>${CK_IC}</button>`; }).join("");
-}
-function closeTracks() { $("mus-pop").hidden = true; $("mus-btn").setAttribute("aria-expanded", "false"); }
-function pickTrack(id) {
-  if (!QFMusic.tracks[id]) return;
-  _track = id; safeStore.set("qf-live-track", id); paintTracks(); closeTracks();
-  const ctx = getAC(); if (!ctx) return;
-  ctx.resume().then(() => {
-    startMusic();
-    if (state.status !== "question") { const my = ++_prevT; setTimeout(() => { if (my === _prevT && state.status !== "question") stopMusic(); }, 7000); }
-  }).catch(() => {});
-}
-$("mus-btn").addEventListener("click", (e) => {
-  e.stopPropagation();
-  const open = $("mus-pop").hidden; $("mus-pop").hidden = !open; $("mus-btn").setAttribute("aria-expanded", String(open));
-  if (open) $("mus-pop").querySelector('[aria-checked="true"]')?.focus();
-});
-$("mus-pop").addEventListener("click", (e) => { const b = e.target.closest(".mus-it"); if (b) pickTrack(b.dataset.id); });
-document.addEventListener("click", (e) => { if (!e.target.closest(".mus-pop,.mus-btn")) closeTracks(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("mus-pop").hidden) { closeTracks(); $("mus-btn").focus(); } });
-paintTracks();
 
 // ═══ Стан гри ═════════════════════════════════════════════════════════
 // Уся сторінка — функція від стану кімнати в базі. Кнопки лише пишуть у

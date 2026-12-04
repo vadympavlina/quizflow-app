@@ -1204,13 +1204,12 @@ function _openTMenu(anchor, html){
   m.querySelector("[data-act]:not([disabled])")?.focus({ preventScroll: true });
 }
 function _testMenuHtml(t){
-  const NEED = { edit: "tests.edit", link: "links.manage", live: "games.run", "live-setup": "games.run", move: "tests.edit", dup: "tests.edit", share: "tests.share", delete: "tests.edit" };
+  const NEED = { edit: "tests.edit", link: "links.manage", live: "games.run", move: "tests.edit", dup: "tests.edit", share: "tests.share", delete: "tests.edit" };
   const it = (act, icon, label, extra = "") => `<button class="t-fm-item${extra}" role="menuitem" data-act="${act}" data-id="${esc(t.id)}"${NEED[act] ? ` data-needs="${NEED[act]}"` : ""}>${icon}<span>${label}</span></button>`;
   return `<div class="t-fm-head" title="${esc(t.title)}">${esc(t.title)}</div>
     ${it("edit", I.edit, "Редагувати")}
     ${it("link", I.link, "Нове посилання для студентів")}
     ${it("live", I.play, "Запустити гру")}
-    ${it("live-setup", I.live, "Гра: усі налаштування…")}
     <div class="t-fm-sep"></div>
     ${it("move", I.move, "Перемістити в папку")}
     ${it("dup", I.dup, "Дублювати")}
@@ -1226,8 +1225,7 @@ function _testsAction(act, id, el){
     case "edit":          if (t) location.href = `constructor?id=${encodeURIComponent(id)}`; break;
     case "menu":          if (t){ if (_tMenuFor === el) _closeTMenu(); else _openTMenu(el, _testMenuHtml(t)); } break;
     case "link":          _closeTMenu(); G.qLink(id); break;
-    case "live":          _closeTMenu(); G.gameModal(id); break;
-    case "live-setup":    _closeTMenu(); G.startLiveGame(id); break;
+    case "live":          _closeTMenu(); G.openGameSetup(id); break;
     case "move":          _closeTMenu(); G.openMoveModal(id); break;
     case "dup":           _closeTMenu(); G.duplicateTest(id); break;
     case "share":         _closeTMenu(); if (t) G.openShareModal(id, t.title); break;
@@ -2752,87 +2750,10 @@ window.G = {
     if (conf && conf.hidden){ conf.hidden = false; conf.querySelector("button")?.focus(); return; }
     G.doDelTest("delete");
   },
-  // ─── Швидка гра прямо зі сторінки «Тести» ───
-  // Налаштування беруться з останньої гри (qf-live-setup) і зберігаються назад — як на сторінці налаштувань.
-  _gm: null,
-  // chips/segmented: делегований клік (прив'язується один раз)
-  async gameModal(testId){
+  // «Гра» зі сторінки «Тести»: одразу сторінка налаштувань гри (час, бали, оформлення, музика)
+  openGameSetup(testId){
     if (window.qfCan && !window.qfCan("games.run")) return;
-    const t = tests.find(x => x.id === testId); if (!t) return;
-    // Правила «що йде в гру» — ті самі, що на сторінці налаштувань гри (усі 7 типів, перевірка впорядкування й зіставлення)
-    const LC = await import("../live/live-core.js?v=21");
-    const all = _arr(t.questions);
-    const qs = all.filter(q => LC.isLiveQuestion(q));
-    if (!qs.length) { toast("У тесті немає питань, які підходять для гри", "err"); return; }
-    let saved = {}; try { saved = JSON.parse(localStorage.getItem("qf-live-setup") || "{}") || {}; } catch {}
-    const clamp = v => { v = Math.round(Number(v)); return Number.isFinite(v) ? Math.min(300, Math.max(5, v)) : 20; };
-    const idOk = v => typeof v === "string" && /^[a-z0-9-]{1,30}$/.test(v);
-    G._gm = { id: testId, saved, LC, time: clamp(saved.time ?? 20), scoring: saved.scoring === "correct" ? "correct" : "speed",
-      shuffle: saved.shuffle ?? true, shuffleQ: saved.shuffleQ ?? false, grad: idOk(saved.grad) ? saved.grad : "g-default",
-      pat: saved.pat === "none" || idOk(saved.pat) ? saved.pat : "grid" };
-    const m = G._gm, n = qs.length;
-    $("gm-sub").textContent = `${t.title || "Без назви"} · ${n} пит.`;
-    const times = [...new Set([10, 20, 30, 45, 60, m.time])].sort((a, b) => a - b);
-    $("gm-time").innerHTML = times.map(v => `<button type="button" role="radio" data-t="${v}">${v} с</button>`).join("");
-    $("gm-sa").checked = !!m.shuffle; $("gm-sq").checked = !!m.shuffleQ;
-    const notes = [];
-    if (all.length > n) notes.push(`${all.length - n} ${all.length - n === 1 ? "питання не увійде" : "питань не увійдуть"} у гру: у live-режимі не працюють впорядкування з менше ніж двома або понад ${LC.ORDER_MAX} пунктів і зіставлення з менше ніж двома або понад ${LC.ORDER_MAX} парами чи з однаковою правильною відповіддю в кількох пунктів.`);
-    const broken = qs.filter(q => q.type === "multi" && !_arr(q.correct).length && (q.correct == null || q.correct === "")).length;
-    if (broken) notes.push(`${broken} ${broken === 1 ? "питання" : "питань"} з кількома відповідями не має позначених правильних.`);
-    $("gm-note").hidden = !notes.length; $("gm-note").textContent = notes.join(" ");
-    $("gm-err").textContent = ""; $("gm-go").disabled = false; $("gm-go").textContent = "Створити гру";
-    G._gmPaint(); openM("m-game");
-  },
-  _gmPaint(){
-    const m = G._gm; if (!m) return;
-    $("gm-time").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", +b.dataset.t === m.time));
-    $("gm-score").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", b.dataset.v === m.scoring));
-  },
-  gmMore(){ const id = G._gm?.id; closeM("m-game"); if (id) G.startLiveGame(id); },
-  async gmGo(){
-    const m = G._gm; if (!m) return;
-    const btn = $("gm-go"); if (btn.disabled) return;
-    const t = tests.find(x => x.id === m.id); if (!t) return;
-    m.shuffle = $("gm-sa").checked; m.shuffleQ = $("gm-sq").checked;
-    const LC = m.LC, tid = m.id;
-    // Впорядкування й зіставлення: у кімнату йдуть перемішані варіанти, правильний порядок лишається лише в ключі викладача
-    const qs0 = _arr(t.questions).filter(q => LC.isLiveQuestion(q)).map((q, i) => q.type === "ordering" ? { ...q, ...LC.shuffleOrdering(q, `${tid}:${q.id || i}:${Date.now()}`) }
-      : q.type === "matching" ? { ...q, ...LC.shuffleMatching(q, `${tid}:${q.id || i}:${Date.now()}`) } : q);
-    btn.disabled = true; btn.textContent = "Створюємо гру…"; $("gm-err").textContent = "";
-    try {
-      let code = null;
-      for (let i = 0; i < 12 && !code; i++) {
-        const c = String(10000000 + Math.floor(Math.random() * 90000000));
-        if (!(await get(ref(db, `rooms/${c}/status`))).exists()) code = c;
-      }
-      if (!code) throw new Error("не вдалося підібрати вільний код, спробуйте ще раз");
-      const list = [...qs0];
-      if (m.shuffleQ) for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
-      // Правильні відповіді не кладемо в публічну кімнату: ключ у приватній гілці викладача
-      const key = {}; list.forEach((q, i) => { key[i] = q.correct ?? null; });
-      const now = Date.now();
-      await update(ref(db), {
-        [`rooms/${code}`]: {
-          hostUid: _uid, testId: m.id, status: "lobby", currentQ: 0, timePerQ: m.time, scoring: m.scoring,
-          theme: { grad: m.grad, pat: m.pat },
-          options: { shuffle: !!m.shuffle, shuffleQ: !!m.shuffleQ, podium: m.saved.podium ?? true },
-          questions: list.map(q => ({ id: q.id || "", type: q.type || "single", text: q.text || "", options: q.options || null, lefts: q.type === "matching" ? q.lefts : null })),
-          testTitle: t.title || "", qCount: list.length, createdAt: now,
-        },
-        [`teachers/${_uid}/liveRooms/${code}`]: { createdAt: now, key },
-      });
-      try { localStorage.setItem("qf-live-setup", JSON.stringify({ ...m.saved, time: m.time, scoring: m.scoring, shuffle: !!m.shuffle, shuffleQ: !!m.shuffleQ })); } catch {}
-      location.href = `live/lobby?code=${code}`;
-    } catch (e) {
-      console.error(e);
-      $("gm-err").textContent = "Не вдалося створити гру: " + (e.message || e);
-      btn.disabled = false; btn.textContent = "Створити гру";
-    }
-  },
-  startLiveGame(testId){
-    document.querySelectorAll("[id^='tmenu-']").forEach(m=>m.style.display="none");
-    if (window.qfCan && !window.qfCan("games.run")) return;
-    window.open(`live/setup?testId=${testId}`,"_blank","noopener");
+    location.href = `live/setup?testId=${encodeURIComponent(testId)}`;
   },
   async doDelTest(mode="archive"){
     const id=_pid; if(!id) return; _pid=null;closeM("m-del-test");ldr(true);
@@ -5394,9 +5315,3 @@ function _attStatusPill(status){
   return `<span class="pill off">—</span>`;
 }
 
-// Швидка гра: вибір часу й балів (m-game)
-document.addEventListener("click", e => {
-  const tb = e.target.closest("#gm-time button"), sb = e.target.closest("#gm-score button");
-  if (tb && G._gm) { G._gm.time = +tb.dataset.t; G._gmPaint(); }
-  if (sb && G._gm) { G._gm.scoring = sb.dataset.v; G._gmPaint(); }
-});
