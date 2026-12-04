@@ -60,9 +60,9 @@ kbd{font-family:'Geist Mono',monospace;font-size:10.5px;padding:1px 5px;border-r
 .t-title input:hover{background:var(--hover)}
 .t-title input:focus{background:#fff;border-color:var(--pri-line);box-shadow:0 0 0 3px rgba(45,91,227,.1)}
 .t-title input.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(225,29,72,.1)}
-.t-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden}
-.ss{display:inline-flex;align-items:center;gap:6px;font-weight:600}
-.ss::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.t-meta{display:flex;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--muted);white-space:nowrap;overflow:hidden;min-width:0}
+.ss{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ss::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--ok)}
 .ss.dirty{color:var(--warn)}.ss.dirty::before{background:#F59E0B}
 .ss.saving::before{background:var(--pri-2);animation:pulse 1s ease infinite}
 .ss.err{color:var(--bad)}.ss.err::before{background:var(--bad)}
@@ -71,13 +71,14 @@ kbd{font-family:'Geist Mono',monospace;font-size:10.5px;padding:1px 5px;border-r
 .st-chip{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--ok-soft);color:var(--ok)}
 .st-chip.draft{background:#EEF1F7;color:var(--muted)}.st-chip.closed{background:var(--bad-soft);color:var(--bad)}.st-chip.archived{background:var(--warn-soft);color:var(--warn)}
 .t-actions{display:flex;align-items:center;gap:8px}
-.tb{height:38px;display:inline-flex;align-items:center;gap:7px;padding:0 13px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:var(--ink-2);transition:all .15s;white-space:nowrap}
+.tb{height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 13px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:var(--ink-2);transition:all .15s;white-space:nowrap}
 .tb:hover{border-color:var(--pri-line);color:var(--pri);background:var(--pri-soft)}
 .tb.ai{color:#6D28D9;border-color:#E4D9FB;background:linear-gradient(135deg,#FAF7FF,#F3EEFF)}
 .tb.ai:hover{border-color:#C4B0F5;color:#5B21B6}
 .tb.primary{background:linear-gradient(135deg,var(--pri-2),var(--pri));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(45,91,227,.28)}
 .tb.primary:hover{filter:brightness(1.06);color:#fff}
 .tb.primary:disabled{opacity:.7;cursor:progress}
+.tb svg,.t-back svg,.ub svg{flex:none;display:block}
 .tb .ic-only{display:none}
 .tb-side{display:none}
 .ugrp{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
@@ -159,10 +160,11 @@ body.has-restore .body{height:calc(100vh - var(--top-h) - 45px);height:calc(100d
 .qc.ai-busy .opt:nth-child(2)::after{animation-delay:.18s}.qc.ai-busy .opt:nth-child(3)::after{animation-delay:.36s}.qc.ai-busy .opt:nth-child(4)::after{animation-delay:.54s}.qc.ai-busy .opt:nth-child(n+5)::after{animation-delay:.7s}
 @keyframes aiSw{from{background-position:98% 0}to{background-position:2% 0}}
 .qc.ai-busy .rte-ai{visibility:hidden}
+.qc.ai-busy{cursor:progress}
 .ai-cover{position:absolute;inset:0;z-index:6;border-radius:inherit;pointer-events:none;--ang:0deg;transition:opacity .35s}
-.ai-cover::before,.ai-cover::after{content:"";position:absolute;border-radius:inherit;background:conic-gradient(from var(--ang),#7C3AED,#3B82F6,#EC4899,#7C3AED);animation:aiRot 6s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.ai-cover::before{inset:-1px;padding:1.5px}
-.ai-cover::after{inset:-5px;padding:6px;filter:blur(7px);opacity:.45}
+.ai-cover::before,.ai-cover::after{content:"";position:absolute;border-radius:inherit;background:conic-gradient(from var(--ang),rgba(124,58,237,.22) 0%,#8B5CF6 9%,#3B82F6 19%,#EC4899 29%,rgba(236,72,153,.2) 40%,rgba(124,58,237,.22) 100%);animation:aiRot 4.5s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.ai-cover::before{inset:-1px;padding:2px}
+.ai-cover::after{inset:-9px;padding:11px;filter:blur(11px);opacity:.75}
 @property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes aiRot{to{--ang:360deg}}
 .ai-cover.ok::before,.ai-cover.ok::after{background:#10B981;animation:none}
@@ -173,7 +175,7 @@ body.has-restore .body{height:calc(100vh - var(--top-h) - 45px);height:calc(100d
 .ai-ind{position:absolute;left:18px;right:18px;top:0;height:3px;overflow:hidden;border-radius:0 0 3px 3px;background:rgba(124,58,237,.1)}
 .ai-ind i{position:absolute;top:0;bottom:0;width:34%;border-radius:2px;background:linear-gradient(90deg,transparent,#8B5CF6,#3B82F6,transparent);animation:aiInd 1.3s ease-in-out infinite}
 @keyframes aiInd{from{left:-34%}to{left:100%}}
-.ai-pill{position:absolute;height:30px;display:flex;align-items:center;gap:8px;padding:0 12px 0 9px;border-radius:15px;background:#fff;border:1px solid #E4DEF8;box-shadow:0 6px 18px -8px rgba(76,40,170,.45);font-weight:700;font-size:13px;color:#4C1D95;white-space:nowrap}
+.ai-pill{position:absolute;left:50%;top:-15px;transform:translateX(-50%);height:30px;display:flex;align-items:center;gap:8px;padding:0 12px 0 9px;border-radius:15px;background:#fff;border:1px solid #E4DEF8;box-shadow:0 6px 18px -8px rgba(76,40,170,.45);font-weight:700;font-size:13px;color:#4C1D95;white-space:nowrap}
 .ai-pill svg{flex:none;color:#7C3AED;animation:aiSpin 3.2s linear infinite}
 @keyframes aiSpin{to{transform:rotate(360deg)}}
 .ai-cover.ok .ai-pill{border-color:#BFEBD3;color:#047857}.ai-cover.ok .ai-pill svg{color:#10B981;animation:none}
@@ -568,11 +570,12 @@ textarea.in{height:auto;padding:10px 12px;line-height:1.5;resize:vertical}
   .ql-hint{display:none}
 }
 @media (max-width:640px){
-  .top{gap:8px;padding:0 10px}
-  .t-back{width:34px;height:34px}
-  .t-title input{font-size:15px}
+  .top{gap:6px;padding:0 10px}
+  .t-actions{gap:6px}
+  .t-back{width:40px;height:40px}
+  .t-title input{font-size:15px;padding:2px 8px;line-height:22px}
   .t-meta .hide-sm{display:none}
-  .tb{height:34px;padding:0 9px}
+  .tb{height:40px;min-width:40px;padding:0}
   .tb.preview-btn,.tb.import-btn{display:none}
   .sp-mob{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-bottom:12px}
   .sp-mob .tb{justify-content:center}
@@ -649,7 +652,8 @@ textarea.in{height:auto;padding:10px 12px;line-height:1.5;resize:vertical}
 </style>
 <style id="no-zoom">/* iOS збільшує сторінку, якщо в полі вводу шрифт менше 16px; тут цього не буває */@media (pointer:coarse){input,textarea,select,[contenteditable="true"],[contenteditable=""]{font-size:16px!important}html{touch-action:manipulation;-webkit-text-size-adjust:100%}}
 /* Цілі дотику ≥44 px на сенсорних екранах (WCAG 2.5.5) */
-@media (pointer:coarse){.t-back{width:44px;height:44px}.tb{min-height:44px;min-width:44px}.ql-plus{width:44px;height:44px}.t-title input{min-height:44px}}
+@media (pointer:coarse){.t-back{width:44px;height:44px}.tb{min-height:44px;min-width:44px}.ql-plus{width:44px;height:44px}.t-title input{min-height:30px}}
+@media (pointer:coarse) and (max-width:640px){.t-back{width:40px;height:40px}.tb{min-height:40px;min-width:40px}.ub{width:40px;height:40px}}
 </style>
 </head>
 <body>
@@ -2171,10 +2175,6 @@ function aiJobSync(){
     card.classList.add("ai-busy"); card.appendChild(cov);
   }
   cov.querySelector(".ai-cov-t").textContent = j.label + "…";
-  // статус стоїть на місці кнопки «AI-помічник», яку на час роботи сховано
-  const pill = cov.querySelector(".ai-pill"), btn = card.querySelector(".rte-ai");
-  if (btn){ const r = btn.getBoundingClientRect(), c = card.getBoundingClientRect();
-    pill.style.top = (r.top - c.top + r.height / 2 - 15) + "px"; pill.style.right = Math.max(8, c.right - r.right) + "px"; }
 }
 const _undoQ = (id, before) => () => { const i = S.qs.findIndex(x => x.id === id); if (i >= 0){ S.qs[i] = JSON.parse(before); afterStructChange(); } };
 
