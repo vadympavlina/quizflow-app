@@ -161,10 +161,10 @@ body.has-restore .body{height:calc(100vh - var(--top-h) - 45px);height:calc(100d
 @keyframes aiSw{from{background-position:98% 0}to{background-position:2% 0}}
 .qc.ai-busy .rte-ai{visibility:hidden}
 .qc.ai-busy{cursor:progress}
-.ai-cover{position:absolute;inset:0;z-index:6;border-radius:inherit;pointer-events:none;--ang:0deg;transition:opacity .35s}
+.ai-cover{position:absolute;inset:0;z-index:6;border-radius:inherit;pointer-events:auto;cursor:progress;background:rgba(255,255,255,.36);--ang:0deg;transition:opacity .35s}
 .ai-cover::before,.ai-cover::after{content:"";position:absolute;border-radius:inherit;background:conic-gradient(from var(--ang),rgba(124,58,237,.22) 0%,#8B5CF6 9%,#3B82F6 19%,#EC4899 29%,rgba(236,72,153,.2) 40%,rgba(124,58,237,.22) 100%);animation:aiRot 4.5s linear infinite;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.ai-cover::before{inset:-1px;padding:2px}
-.ai-cover::after{inset:-9px;padding:11px;filter:blur(11px);opacity:.75}
+.ai-cover::before{inset:-4px;padding:6px;filter:blur(5px);opacity:.8}
+.ai-cover::after{inset:-14px;padding:16px;filter:blur(16px);opacity:.7}
 @property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
 @keyframes aiRot{to{--ang:360deg}}
 .ai-cover.ok::before,.ai-cover.ok::after{background:#10B981;animation:none}
@@ -172,22 +172,19 @@ body.has-restore .body{height:calc(100vh - var(--top-h) - 45px);height:calc(100d
 .ai-cover.out{opacity:0}
 .ai-cover.shake{animation:aiShake .42s ease}
 @keyframes aiShake{20%{transform:translateX(-4px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}}
-.ai-ind{position:absolute;left:18px;right:18px;top:0;height:3px;overflow:hidden;border-radius:0 0 3px 3px;background:rgba(124,58,237,.1)}
-.ai-ind i{position:absolute;top:0;bottom:0;width:34%;border-radius:2px;background:linear-gradient(90deg,transparent,#8B5CF6,#3B82F6,transparent);animation:aiInd 1.3s ease-in-out infinite}
-@keyframes aiInd{from{left:-34%}to{left:100%}}
 .ai-pill{position:absolute;left:50%;top:-15px;transform:translateX(-50%);height:30px;display:flex;align-items:center;gap:8px;padding:0 12px 0 9px;border-radius:15px;background:#fff;border:1px solid #E4DEF8;box-shadow:0 6px 18px -8px rgba(76,40,170,.45);font-weight:700;font-size:13px;color:#4C1D95;white-space:nowrap}
 .ai-pill svg{flex:none;color:#7C3AED;animation:aiSpin 3.2s linear infinite}
 @keyframes aiSpin{to{transform:rotate(360deg)}}
 .ai-cover.ok .ai-pill{border-color:#BFEBD3;color:#047857}.ai-cover.ok .ai-pill svg{color:#10B981;animation:none}
 .ai-cover.err .ai-pill{border-color:#F5C2C2;color:#B42318}.ai-cover.err .ai-pill svg{color:#EF4444;animation:none}
-.ai-cover.ok .ai-ind,.ai-cover.err .ai-ind{display:none}
+.ai-cover.fl{background:none;pointer-events:none;cursor:auto}
 /* новий результат з'являється м'яко: питання проявляється з розмиття, варіанти по черзі */
 .qc.ai-fresh .q-text{animation:aiNew .8s ease both}
 .qc.ai-fresh .opt{animation:aiNewO .55s ease both}
 .qc.ai-fresh .opt:nth-child(1){animation-delay:.12s}.qc.ai-fresh .opt:nth-child(2){animation-delay:.2s}.qc.ai-fresh .opt:nth-child(3){animation-delay:.28s}.qc.ai-fresh .opt:nth-child(4){animation-delay:.36s}.qc.ai-fresh .opt:nth-child(n+5){animation-delay:.44s}
 @keyframes aiNew{from{opacity:0;filter:blur(4px);transform:translateY(4px);background:rgba(124,58,237,.14)}60%{background:rgba(124,58,237,.1)}to{opacity:1;filter:none;transform:none;background:transparent}}
 @keyframes aiNewO{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion: reduce){.qc.ai-busy .q-text,.qc.ai-busy .opt::after,.ai-cover::before,.ai-cover::after,.ai-ind i,.ai-pill svg,.qc.ai-fresh .q-text,.qc.ai-fresh .opt{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.qc.ai-busy .q-text,.qc.ai-busy .opt::after,.ai-cover::before,.ai-cover::after,.ai-pill svg,.qc.ai-fresh .q-text,.qc.ai-fresh .opt{animation:none!important}}
 .qc.anim{animation:fadeUp .22s ease both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Перемикання питань: нова картка заїжджає з боку руху (далі — справа, назад — зліва) */
@@ -2170,7 +2167,7 @@ function aiJobSync(){
   if (!cov){
     cov = document.createElement("div");
     cov.className = "ai-cover"; cov.setAttribute("role", "status"); cov.setAttribute("aria-live", "polite");
-    cov.innerHTML = `<div class="ai-ind"><i></i></div><div class="ai-pill">${ic("spark", 16)}<span class="ai-cov-t"></span></div>`;
+    cov.innerHTML = `<div class="ai-pill">${ic("spark", 16)}<span class="ai-cov-t"></span></div>`;
     [...card.children].forEach(c => c.inert = true);
     card.classList.add("ai-busy"); card.appendChild(cov);
   }
