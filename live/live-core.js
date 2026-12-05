@@ -260,19 +260,40 @@ Object.assign(THEMES, {
   "a-beams":    animTheme("Промені",      "linear-gradient(160deg,#0B1030,#05071A)", ["rgba(34,211,238,.42)", "rgba(217,70,239,.42)", "rgba(99,102,241,.45)"]),
   "a-bokeh":    animTheme("Боке",         "linear-gradient(160deg,#0F1B3D,#060A1E)", ["rgba(251,191,36,.45)", "rgba(244,114,182,.42)", "rgba(56,189,248,.42)"]),
   "a-curtains": animTheme("Завіси сяйва", "linear-gradient(160deg,#04141F,#070A1E)", ["rgba(52,211,153,.5)", "rgba(34,211,238,.42)", "rgba(168,85,247,.42)"]),
+  // варіанти лава-лампи: той самий липкий рух, інші кольори й характер (параметри в LAMP нижче)
+  "a-lampsea":   animTheme("Морська лампа",   "linear-gradient(160deg,#04222F,#030C22)", ["rgba(34,211,238,.46)", "rgba(20,184,166,.42)", "rgba(59,130,246,.42)"]),
+  "a-lamplime":  animTheme("Кислотна лампа",  "linear-gradient(160deg,#0A1F0F,#041006)", ["rgba(163,230,53,.4)", "rgba(34,197,94,.42)", "rgba(250,204,21,.34)"]),
+  "a-lampcandy": animTheme("Цукерка",         "linear-gradient(160deg,#2A0B2E,#12051C)", ["rgba(244,114,182,.46)", "rgba(217,70,239,.42)", "rgba(251,146,60,.38)"]),
+  "a-lampmagma": animTheme("Магма",           "linear-gradient(160deg,#1F0805,#0D0304)", ["rgba(239,68,68,.46)", "rgba(249,115,22,.46)", "rgba(250,204,21,.38)"]),
+  "a-lampneon":  animTheme("Неонова лампа",   "linear-gradient(160deg,#070B1F,#03040F)", ["rgba(34,211,238,.46)", "rgba(217,70,239,.46)", "rgba(99,102,241,.46)"]),
+  "a-lampgiant": animTheme("Гіганти",         "linear-gradient(160deg,#0C1230,#05081C)", ["rgba(59,130,246,.46)", "rgba(139,92,246,.46)", "rgba(236,72,153,.4)"]),
 });
 // Стиль руху: без запису — «хвилі» світла (BLOBS); решта малюється власними фабриками нижче
-const KINDS = { "a-lamp": "lamp", "a-vortex": "vortex", "a-beams": "beams", "a-bokeh": "bokeh", "a-curtains": "curtains" };
+const KINDS = { "a-lamp": "lamp", "a-lampsea": "lamp", "a-lamplime": "lamp", "a-lampcandy": "lamp", "a-lampmagma": "lamp", "a-lampneon": "lamp", "a-lampgiant": "lamp", "a-vortex": "vortex", "a-beams": "beams", "a-bokeh": "bokeh", "a-curtains": "curtains" };
 for (const id in BLOBS) THEMES[id].blobs = BLOBS[id];
 
 // ── Фабрики рухомих фонів: повертають HTML шару; випадковість із зерном, тож вигляд стабільний ──
 function seeded(id) { let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); let a = h >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const withA = (c, a) => c.replace(/rgba\(([^)]+),[.\d]+\)/, `rgba($1,${a})`);
+// Параметри лави-ламп: n куль, розмір s, хід по X/Y (ax, ay), секунди на хід (tx, ty), прозорість кулі a
+const LAMP = {
+  "a-lamp":      { n: 9,  s: [11, 24], ax: [8, 26],  ay: [8, 22],  tx: [13, 26], ty: [11, 22], o: .67 },
+  "a-lampsea":   { n: 8,  s: [12, 26], ax: [8, 22],  ay: [8, 20],  tx: [20, 36], ty: [16, 30], o: .46 },
+  "a-lamplime":  { n: 9,  s: [10, 20], ax: [8, 24],  ay: [8, 22],  tx: [10, 20], ty: [9, 18],  o: .42 },
+  "a-lampcandy": { n: 9,  s: [10, 22], ax: [8, 24],  ay: [8, 20],  tx: [14, 28], ty: [12, 24], o: .57 },
+  "a-lampmagma": { n: 8,  s: [9, 20],  ax: [6, 16],  ay: [24, 44], tx: [18, 32], ty: [16, 30], o: .42, pool: true },
+  "a-lampneon":  { n: 9,  s: [9, 20],  ax: [10, 28], ay: [10, 26], tx: [8, 15],  ty: [7, 13],  o: .5 },
+  "a-lampgiant": { n: 4,  s: [30, 46], ax: [6, 16],  ay: [6, 16],  tx: [28, 46], ty: [24, 40], o: .78 },
+};
 const FX = {
   blobs: (th) => th.blobs.map(([ci, x, y, w, ar, ax, ay, tx, ty, r, rd, o0, o1, tb, dl]) =>
     `<i class="qf-bl" style="--c:${th.anim[ci]};--x:${x}%;--y:${y}%;--w:${w};--ar:${ar};--ax:${ax};--ay:${ay};--tx:${tx}s;--ty:${ty}s;--r:${r}deg;--rd:${rd}deg;--o0:${o0};--o1:${o1};--tb:${tb}s;--dl:${dl}s"><b></b></i>`).join(""),
   // липкі кулі: малюються вдвічі меншими й збільшуються, щоб фільтр «злипання» коштував вчетверо менше
-  lamp: (th, R) => `<div class="qf-lamp">${Array.from({ length: 9 }, (_, i) => `<i class="qf-ball" style="--x:${8 + R() * 84}%;--y:${10 + R() * 80}%;--s:${11 + R() * 13};--c:${withA(th.anim[i % 3], .46)};--ax:${8 + R() * 18};--ay:${8 + R() * 14};--tx:${13 + R() * 13}s;--ty:${11 + R() * 11}s;--dl:${-R() * 25}s"><b></b></i>`).join("")}</div>`,
+  lamp: (th, R, id) => { const o = LAMP[id] || LAMP["a-lamp"], rr = ([a, b]) => a + R() * (b - a);
+    const balls = Array.from({ length: o.n }, (_, i) => `<i class="qf-ball" style="--x:${8 + R() * 84}%;--y:${o.pool ? 40 + R() * 60 : 10 + R() * 80}%;--s:${rr(o.s)};--c:${withA(th.anim[i % 3], .8)};--ax:${rr(o.ax)};--ay:${rr(o.ay)};--tx:${rr(o.tx)}s;--ty:${rr(o.ty)}s;--dl:${-R() * 25}s"><b></b></i>`);
+    // «калюжа» внизу, з якої підіймаються кулі
+    if (o.pool) for (let i = 0; i < 3; i++) balls.push(`<i class="qf-ball" style="--x:${18 + i * 32 + R() * 8}%;--y:${100 + R() * 6}%;--s:${34 + R() * 16};--c:${withA(th.anim[(i + 1) % 3], .8)};--ax:${10 + R() * 10};--ay:${2 + R() * 3};--tx:${20 + R() * 10}s;--ty:${14 + R() * 8}s;--dl:${-R() * 20}s"><b></b></i>`);
+    return `<div class="qf-lamp" style="--lo:${o.o}">${balls.join("")}</div>`; },
   vortex: (th) => { const [a, b, c] = th.anim; return `<div class="qf-sp" style="background:conic-gradient(from 0deg,${withA(a, 0)},${withA(a, .75)} 14%,${withA(b, 0)} 30%,${withA(c, .7)} 50%,${withA(b, 0)} 68%,${withA(a, .65)} 84%,${withA(a, 0)});--t:70s"></div>`
     + `<div class="qf-sp" style="background:conic-gradient(from 90deg,${withA(c, 0)},${withA(b, .7)} 18%,${withA(a, 0)} 36%,${withA(b, .65)} 60%,${withA(c, 0)} 80%);left:35%;top:60%;animation-direction:reverse;--t:110s;--m:52%"></div>`; },
   beams: (th, R) => Array.from({ length: 7 }, (_, i) => `<div class="qf-bm" style="--x:${12 + i * 13 + (R() - .5) * 8}%;--w:${9 + R() * 9};--c:${withA(th.anim[i % 3], .6)};--a:${10 + R() * 16};--t:${9 + R() * 8}s;--b:${5 + R() * 5}s;--dl:${-R() * 14}s"></div>`).join(""),
@@ -295,7 +316,7 @@ function ensureAnimCss() {
 @keyframes qfY{from{transform:translate3d(0,calc(var(--ay) * var(--u) * -1),0) rotate(var(--r)) scale(.9)}to{transform:translate3d(0,calc(var(--ay) * var(--u)),0) rotate(calc(var(--r) + var(--rd))) scale(1.1)}}
 @keyframes qfB{from{opacity:var(--o0)}to{opacity:var(--o1)}}
 @media (prefers-reduced-motion:reduce){.qf-bl,.qf-bl>b{animation:none}}
-.qf-lamp{position:absolute;left:0;top:0;width:50%;height:50%;transform:scale(2);transform-origin:0 0;filter:url(#qf-goo);opacity:.7;--u:.5vmax}
+.qf-lamp{position:absolute;left:0;top:0;width:50%;height:50%;transform:scale(2);transform-origin:0 0;filter:url(#qf-goo);opacity:var(--lo,.7);--u:.5vmax}
 @supports (width:1cqmax){.qf-lamp{--u:.5cqmax}}
 .qf-ball{position:absolute;left:var(--x);top:var(--y);width:calc(var(--s) * var(--u));aspect-ratio:1;translate:-50% -50%;animation:qfX var(--tx) ease-in-out var(--dl) infinite alternate}
 .qf-ball>b{display:block;width:100%;height:100%;border-radius:50%;background:var(--c);animation:qfBy var(--ty) ease-in-out var(--dl) infinite alternate}
@@ -328,7 +349,7 @@ function setBlobs(gradEl, id, th) {
   if (cur && gradEl.dataset.qfBlobs === id) return;
   cur?.remove();
   const box = document.createElement("div"); box.className = "qf-blobs qf-k-" + kind; box.setAttribute("aria-hidden", "true");
-  box.innerHTML = FX[kind](th, seeded(id));
+  box.innerHTML = FX[kind](th, seeded(id), id);
   gradEl.prepend(box); gradEl.dataset.qfBlobs = id;
 }
 
