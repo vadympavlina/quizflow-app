@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://quizflow-8a978-default-rtdb.europe-west1.firebasedatabase.app">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="live-core.js?v=22">
+<link rel="modulepreload" href="live-core.js?v=23">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js">
@@ -43,7 +43,7 @@
   }
   #theme-overlay,#pattern-overlay{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
   #theme-overlay{z-index:0}
-  #pattern-overlay{z-index:0}
+  #pattern-overlay{z-index:0;-webkit-mask-image:radial-gradient(ellipse 66% 56% at 50% 46%,rgba(0,0,0,.22) 0%,rgba(0,0,0,.22) 40%,#000 100%);mask-image:radial-gradient(ellipse 66% 56% at 50% 46%,rgba(0,0,0,.22) 0%,rgba(0,0,0,.22) 40%,#000 100%)}
   body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 0%, rgba(0,0,0,0), rgba(0,0,0,.35))}
 
   /* ── Верхня панель ── */
@@ -105,6 +105,9 @@
   .tchip.matching{background:#FCE7F3;color:#9D174D}
   .ans .letter svg{width:60%;height:60%}
   .kchip b svg{width:1em;height:1em;vertical-align:-.12em}
+  /* Читабельність питання: візерунок приглушений, у центрі ще тихіший, а за самим текстом легка темна тінь */
+  .question-text{position:relative}
+  .question-text::before{content:"";position:absolute;inset:-22px -34px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,rgba(4,6,28,.42),transparent 74%)}
   .question-text{text-align:center;font-size:clamp(30px,3.6vw,58px);font-weight:700;letter-spacing:-.025em;line-height:1.15;margin:0 auto 18px;max-width:1300px;flex:0 0 auto;text-shadow:0 4px 20px rgba(0,0,0,.35);overflow-wrap:anywhere}
   .question-text b,.question-text strong{font-weight:900}
   .question-text.small{font-weight:600;line-height:1.28;letter-spacing:-.015em}
@@ -421,7 +424,7 @@ import {
   OPT_CLASSES, OPT_LETTERS, optMark, TYPE_LABELS, isFreeform, checkCorrect, orderList, calcPoints, LATE_GRACE_MS,
   standings, fmtNum, isActive, isOnline, asIndexList, fitText, fitGroup, onRefit,
   richHtml, confirmDlg, rankMap, typeChip, textAnswers,
-} from "./live-core.js?v=22";
+} from "./live-core.js?v=23";
 
 const $ = (id) => document.getElementById(id);
 const ICO_OK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`, ICO_X = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
