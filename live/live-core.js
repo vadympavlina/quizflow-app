@@ -248,7 +248,7 @@ export function applyTheme(theme, gradEl, patEl) {
     patEl.style.backgroundImage = p ? p.bg : "none";
     patEl.style.backgroundSize = p ? p.size : "";
     patEl.style.backgroundRepeat = "repeat";
-    patEl.style.opacity = p ? "1" : "0";   // яскравість задана в самих SVG: дрібні мотиви з повітрям, а не суцільна рябизна
+    patEl.style.opacity = p ? ".62" : "0";   // яскравість задана в самих SVG: дрібні мотиви з повітрям, а не суцільна рябизна
   }
 }
 
