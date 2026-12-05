@@ -235,11 +235,13 @@ function ensureAnimCss() {
   if (_animCss || typeof document === "undefined") return; _animCss = true;
   const st = document.createElement("style");
   st.textContent = `.qf-anim{overflow:hidden}
-.qf-anim::before,.qf-anim::after{content:"";position:absolute;inset:-22%;pointer-events:none;will-change:transform}
+.qf-anim::before,.qf-anim::after{content:"";position:absolute;inset:-30%;pointer-events:none;will-change:transform}
 .qf-anim::before{background:radial-gradient(46% 42% at 24% 30%,var(--b1),transparent 70%),radial-gradient(42% 40% at 76% 68%,var(--b2),transparent 70%);animation:qfDriftA 38s ease-in-out infinite alternate}
 .qf-anim::after{background:radial-gradient(44% 40% at 66% 22%,var(--b3),transparent 70%),radial-gradient(40% 38% at 28% 78%,var(--b1),transparent 70%);animation:qfDriftB 52s ease-in-out infinite alternate}
-@keyframes qfDriftA{from{transform:translate3d(-7%,-5%,0) scale(1)}to{transform:translate3d(8%,6%,0) scale(1.12)}}
-@keyframes qfDriftB{from{transform:translate3d(8%,-6%,0) scale(1.08)}to{transform:translate3d(-7%,7%,0) scale(.98)}}
+.qf-anim{--amp:1}
+@media (max-width:700px){.qf-anim{--amp:2}}
+@keyframes qfDriftA{from{transform:translate3d(calc(-7% * var(--amp)),calc(-5% * var(--amp)),0) scale(1)}to{transform:translate3d(calc(8% * var(--amp)),calc(6% * var(--amp)),0) scale(calc(1 + .12 * var(--amp)))}}
+@keyframes qfDriftB{from{transform:translate3d(calc(8% * var(--amp)),calc(-6% * var(--amp)),0) scale(calc(1 + .08 * var(--amp)))}to{transform:translate3d(calc(-7% * var(--amp)),calc(7% * var(--amp)),0) scale(.98)}}
 @media (prefers-reduced-motion:reduce){.qf-anim::before,.qf-anim::after{animation:none}}`;
   document.head.appendChild(st);
 }
