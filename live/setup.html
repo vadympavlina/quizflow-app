@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://quizflow-8a978-default-rtdb.europe-west1.firebasedatabase.app">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="live-core.js?v=21">
+<link rel="modulepreload" href="live-core.js?v=22">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js">
@@ -44,7 +44,10 @@
   .layout > .test-card{grid-column:1 / 3}
   .col{display:flex;flex-direction:column;gap:clamp(10px,1.7vh,16px);min-width:0}
   .aside{grid-column:3;grid-row:1 / 3;display:flex;flex-direction:column;gap:clamp(8px,1.4vh,14px)}
-  .layout .lv-card{padding:clamp(10px,1.8vh,18px) 18px}
+  .layout .lv-card{padding:clamp(10px,1.8vh,18px) 18px;border-color:rgba(29,25,48,.07);box-shadow:0 1px 2px rgba(29,25,48,.04),0 14px 30px -18px rgba(54,44,140,.28)}
+  /* м'яке тло сторінки: дві кольорові плями, щоб біла сітка карток не виглядала плоскою */
+  body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(48% 42% at 88% 4%,rgba(124,106,255,.16),transparent 70%),radial-gradient(44% 40% at 6% 96%,rgba(56,189,248,.13),transparent 70%)}
+  .cta .lv-btn.primary{background:linear-gradient(135deg,#6B5CF0,#4A3FD6);box-shadow:0 16px 30px -14px rgba(74,63,214,.8),inset 0 1px 0 rgba(255,255,255,.25)}
   .layout .lv-card-h{margin-bottom:clamp(8px,1.4vh,13px)}
 
   /* ── Тест ── */
@@ -83,6 +86,9 @@
   .choice small{display:block;margin-top:2px;font-size:12px;color:var(--ink-2);line-height:1.35}
 
   /* ── Оформлення ── */
+  .lv-card-h .vol-host{margin-left:auto}
+  .vol-host .qfv-track{width:104px}
+  .vol-host .qfv-ic{width:32px;height:32px}
   .tracks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .trk{position:relative}
   .trk-pick{width:100%;text-align:left;padding:9px 46px 9px 13px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--card);cursor:pointer;transition:border-color .15s, background .15s}
@@ -127,6 +133,10 @@
     .swatches{grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:5px}.sw{border-radius:7px}
     .preview{aspect-ratio:16/8}
     .time-row{flex-wrap:nowrap}
+  }
+  @media (min-width:1001px) and (min-height:781px){
+    .swatches{grid-template-columns:repeat(7,1fr);gap:7px}
+    .sw{aspect-ratio:16/10;border-radius:9px}
   }
   @media (pointer:coarse){.swatches{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))!important}}
   .switch{margin-left:auto;width:42px;height:24px;border-radius:999px;background:var(--line-2);position:relative;flex:0 0 auto;transition:background .2s}
@@ -250,7 +260,7 @@
       </section>
 
       <section class="lv-card">
-        <h2 class="lv-card-h"><span class="n"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Музика <small>грає на екрані викладача під час питань</small></h2>
+        <h2 class="lv-card-h"><span class="n"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>Музика <span class="vol-host" id="vol-host" title="Гучність музики: так само звучатиме в грі"></span></h2>
         <div class="tracks" id="tracks" role="radiogroup" aria-label="Музика"></div>
       </section>
     </div>
@@ -285,11 +295,12 @@
 </div>
 
 <script src="music.js?v=2"></script>
+<script src="volume.js?v=1"></script>
 <script type="module">
 import { PLAY_HOME,
   db, ref, get, update, requireTeacher, requirePerm, readParams, fatal, toast, safeStore,
   THEMES, PATTERNS, DEFAULT_THEME, applyTheme, LIVE_TYPES, ORDER_MAX, isLiveQuestion, shuffleOrdering, shuffleMatching, pageUrl, esc, plural, pickCount, confirmDlg,
-} from "./live-core.js?v=21";
+} from "./live-core.js?v=22";
 
 const $ = (id) => document.getElementById(id);
 const user = await requireTeacher();
@@ -495,10 +506,14 @@ function renderTracks() {
       + `<button type="button" class="trk-play${on ? " on" : ""}" data-play="${id}" aria-label="${on ? "Зупинити" : "Послухати"}: ${esc(t.name)}" title="${on ? "Зупинити" : "Послухати"}">${on ? STOP_IC : PLAY_IC}</button></div>`; }).join("");
 }
 function stopPreview() { if (prevStop) { prevStop(); prevStop = null; } clearTimeout(prevTimer); prevId = null; renderTracks(); }
+// Гучність прев'ю — та сама, що й у грі; рух повзунка чути одразу
+QFVol.mount($("vol-host"), { light: true });
+QFVol.on((v) => { if (prevMaster) prevMaster.gain.setTargetAtTime(v, prevCtx.currentTime, 0.05); });
 function playPreview(id) {
   stopPreview();
+  if (QFVol.muted()) QFVol.toggle();          // хочемо почути — вмикаємо звук
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !QFMusic.tracks[id]) return;
-  if (!prevCtx) { prevCtx = new AC(); prevMaster = prevCtx.createGain(); prevMaster.gain.value = 0.7; prevMaster.connect(prevCtx.destination); }
+  if (!prevCtx) { prevCtx = new AC(); prevMaster = prevCtx.createGain(); prevMaster.gain.value = QFVol.get(); prevMaster.connect(prevCtx.destination); }
   prevCtx.resume().then(() => {
     prevStop = QFMusic.tracks[id].start(prevCtx, prevMaster); prevId = id; renderTracks();
     prevTimer = setTimeout(stopPreview, 15000);

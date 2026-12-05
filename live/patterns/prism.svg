@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="0 0 88 88">
-  <polygon points="22,12.762666666666666 30.0,26.618666666666666 14.0,26.618666666666666" stroke="rgba(255,255,255,0.14)" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
-  <polygon points="66,72.928 72.0,62.536 60.0,62.536" stroke="rgba(255,255,255,0.12)" stroke-width="1.3" stroke-linejoin="round" fill="none"/>
-
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="77.94" viewBox="0 0 90 77.94"><path d="M0 0L45 0L22.5 38.97Z" fill="rgba(255,255,255,0.051)"/><path d="M22.5 38.97L67.5 38.97L45 77.94Z" fill="rgba(255,255,255,0.064)"/><path d="M45 77.94L90 77.94L67.5 38.97Z" fill="rgba(255,255,255,0.034)"/><path d="M0 .5H90M22.5 38.97L45 0L67.5 38.97L90 0M0 0L22.5 38.97L45 77.94L67.5 38.97L90 77.94M22.5 38.97H67.5M0 77.44H90" stroke="rgba(255,255,255,0.102)" stroke-width="1" fill="none"/></svg>

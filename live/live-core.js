@@ -201,30 +201,38 @@ export const fmtNum = (n) => Number(n || 0).toLocaleString("uk");
 // ─── Теми ──────────────────────────────────────────────────────────────
 // Єдине джерело правди для прев'ю в setup і для екранів гри.
 export const THEMES = {
-  "g-default": { name:"Океан",     css:"linear-gradient(135deg,#1E3A8A,#0F1844)" },
-  "g-night":   { name:"Ніч",       css:"linear-gradient(135deg,#161B45,#0A0D24)" },
-  "g-forest":  { name:"Ліс",       css:"linear-gradient(135deg,#1B4D2B,#0B2214)" },
-  "g-amber":   { name:"Янтар",     css:"linear-gradient(135deg,#7A2E10,#2E1106)" },
-  "g-grape":   { name:"Виноград",  css:"linear-gradient(135deg,#4C1D7A,#1E1648)" },
-  "g-sun":     { name:"Сонце",     css:"linear-gradient(135deg,#7A4A08,#2E1A04)" },
-  "g-ocean":   { name:"Глибина",   css:"linear-gradient(135deg,#0B5468,#0C1D4A)" },
-  "g-violet":  { name:"Електрик",  css:"linear-gradient(135deg,#4527A0,#1A1458)" },
-  "g-mint":    { name:"Мʼята",     css:"linear-gradient(135deg,#0C5C48,#052A24)" },
-  "g-sky":     { name:"Небо",      css:"linear-gradient(135deg,#1D4E9E,#0C2350)" },
-  "g-jade":    { name:"Джейд",     css:"linear-gradient(135deg,#0B5C5C,#052B30)" },
-  "g-rose":    { name:"Троянда",   css:"linear-gradient(135deg,#7A1838,#2E0816)" },
-  "g-magenta": { name:"Магента",   css:"linear-gradient(135deg,#6A1670,#2A0A33)" },
+  "g-default":   { name:"Океан", css:"radial-gradient(70% 55% at 12% 6%,rgba(59,130,246,0.55),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(6,182,212,0.3),transparent 64%),linear-gradient(155deg,#1A3A8F,#0A1245)" },
+  "g-night":     { name:"Ніч", css:"radial-gradient(70% 55% at 12% 6%,rgba(99,102,241,0.32),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(139,92,246,0.2),transparent 64%),linear-gradient(155deg,#151B49,#070A1D)" },
+  "g-forest":    { name:"Ліс", css:"radial-gradient(70% 55% at 12% 6%,rgba(52,211,153,0.3),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(163,230,53,0.16),transparent 64%),linear-gradient(155deg,#1B5E34,#071B0F)" },
+  "g-amber":     { name:"Янтар", css:"radial-gradient(70% 55% at 12% 6%,rgba(251,146,60,0.4),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(244,63,94,0.2),transparent 64%),linear-gradient(155deg,#8A3510,#2A0F05)" },
+  "g-grape":     { name:"Виноград", css:"radial-gradient(70% 55% at 12% 6%,rgba(168,85,247,0.42),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(236,72,153,0.22),transparent 64%),linear-gradient(155deg,#541F8C,#190F42)" },
+  "g-sun":       { name:"Сонце", css:"radial-gradient(70% 55% at 12% 6%,rgba(251,191,36,0.28),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(251,146,60,0.24),transparent 64%),linear-gradient(155deg,#7A4A08,#2A1603)" },
+  "g-ocean":     { name:"Глибина", css:"radial-gradient(70% 55% at 12% 6%,rgba(34,211,238,0.28),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(59,130,246,0.26),transparent 64%),linear-gradient(155deg,#0A5F76,#0A1840)" },
+  "g-violet":    { name:"Електрик", css:"radial-gradient(70% 55% at 12% 6%,rgba(129,140,248,0.46),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(232,121,249,0.22),transparent 64%),linear-gradient(155deg,#4F2AB0,#140E55)" },
+  "g-mint":      { name:"Мʼята", css:"radial-gradient(70% 55% at 12% 6%,rgba(94,234,212,0.27),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(52,211,153,0.22),transparent 64%),linear-gradient(155deg,#0C5C48,#04231E)" },
+  "g-sky":       { name:"Небо", css:"radial-gradient(70% 55% at 12% 6%,rgba(125,211,252,0.31),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(96,165,250,0.24),transparent 64%),linear-gradient(155deg,#1D4E9E,#0A1F52)" },
+  "g-jade":      { name:"Джейд", css:"radial-gradient(70% 55% at 12% 6%,rgba(45,212,191,0.32),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(56,189,248,0.2),transparent 64%),linear-gradient(155deg,#0B5C5C,#042329)" },
+  "g-rose":      { name:"Троянда", css:"radial-gradient(70% 55% at 12% 6%,rgba(251,113,133,0.42),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(244,114,182,0.22),transparent 64%),linear-gradient(155deg,#8A1A40,#2A0715)" },
+  "g-magenta":   { name:"Магента", css:"radial-gradient(70% 55% at 12% 6%,rgba(232,121,249,0.42),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(244,114,182,0.24),transparent 64%),linear-gradient(155deg,#7A1A82,#280A33)" },
 };
 
 const PAT_DEFS = [
-  ["grid","Сітка","64px 64px"], ["dots","Крапки","28px 28px"], ["waves","Хвилі","120px 56px"],
-  ["hex","Соти","45.033px 78px"], ["diag","Діагоналі","36px 36px"], ["target","Мішень","112px 112px"],
-  ["star","Зірки","96px 96px"], ["snow","Сніжинки","96px 96px"], ["heart","Серця","96px 96px"],
-  ["flower","Квіти","104px 104px"], ["leaf","Листя","96px 96px"], ["prism","Призма","88px 88px"],
-  ["wave2","Хвилі 2","64px 40px"],
+  ["grid","Сітка","72px 72px"],
+  ["dots","Крапки","32px 32px"],
+  ["waves","Хвилі","140px 60px"],
+  ["hex","Соти","34.64px 60px"],
+  ["diag","Діагоналі","40px 40px"],
+  ["target","Мішень","120px 120px"],
+  ["star","Зірки","100px 100px"],
+  ["snow","Сніжинки","110px 110px"],
+  ["heart","Серця","100px 100px"],
+  ["flower","Квіти","110px 110px"],
+  ["leaf","Листя","100px 100px"],
+  ["prism","Призма","90px 77.94px"],
+  ["wave2","Хвилі 2","80px 44px"],
 ];
 export const PATTERNS = Object.fromEntries(PAT_DEFS.map(([id, name, size]) => [id, {
-  name, size, bg: `url("${pageUrl(`patterns/${id}.svg?v=2`)}")`,
+  name, size, bg: `url("${pageUrl(`patterns/${id}.svg?v=3`)}")`,
 }]));
 
 export const DEFAULT_THEME = { grad: "g-default", pat: "grid" };
