@@ -92,3 +92,40 @@ test("непарна кількість варіантів: остання пл�
   expect(c).toBeLessThan(2);
   expect(errors).toEqual([]);
 });
+
+test("анімовані фони: темна основа й плями, на яких білий текст читається (≥ 4,5:1 навіть на піку плями)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("../../live/live-core.js", import.meta.url), "utf8");
+  const defs = [...src.matchAll(/"(a-[a-z]+)":\s*animTheme\("([^"]+)",\s*"([^"]+)",\s*\[([^\]]+)\]\)/g)];
+  expect(defs.length).toBeGreaterThanOrEqual(6);
+  const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+  const lum = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const bad = [];
+  for (const [, id, , base, blobs] of defs) {
+    const bases = base.match(/#[0-9a-f]{6}/gi).map(hex);
+    for (const b of bases) if (1.05 / (lum(b) + .05) < 7) bad.push(id + ": основа");
+    for (const m of blobs.matchAll(/rgba\((\d+),(\d+),(\d+),([.\d]+)\)/g)) {
+      const a = +m[4], c = [+m[1], +m[2], +m[3]];
+      for (const b of bases) { const mix = b.map((v, i) => v * (1 - a) + c[i] * a); if (1.05 / (lum(mix) + .05) < 4.5) bad.push(id + ": пляма " + m[0]); }
+    }
+  }
+  expect(bad).toEqual([]);
+});
+
+test("анімований фон: рухається лише колір (шар із анімацією), а візерунок і текст стоять на місці", async ({ page, errors }) => {
+  const d = dbFor(SC["вибір, короткі варіанти"], "speed");
+  d.rooms["12345678"] = { ...d.rooms["12345678"], status: "question", questionStartedAt: Date.now(), theme: { grad: "a-aurora", pat: "hex" } };
+  await seed(page, d, "t1");
+  await page.goto("/live/play-teacher?code=12345678");
+  await page.waitForTimeout(800);
+  const r = await page.evaluate(() => {
+    const g = document.getElementById("theme-overlay"), p = document.getElementById("pattern-overlay");
+    const an = getComputedStyle(g, "::before").animationName, pa = getComputedStyle(p).animationName;
+    return { cls: g.classList.contains("qf-anim"), an, pa, patAnimated: pa !== "none" };
+  });
+  expect(r.cls).toBe(true);
+  expect(r.an).toBe("qfDriftA");
+  expect(r.patAnimated).toBe(false);
+  expect(errors).toEqual([]);
+});
