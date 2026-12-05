@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://quizflow-8a978-default-rtdb.europe-west1.firebasedatabase.app">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="live-core.js?v=26">
+<link rel="modulepreload" href="live-core.js?v=27">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js">
@@ -128,7 +128,8 @@
   /* Низькі екрани (ноутбуки): без пояснень під пунктами (вони в підказках при наведенні) — усе вміщається без прокрутки */
   @media (max-height:980px) and (min-width:1001px){
     .opt .s,.choice small,.trk-pick small,.time-note:not(.warn),.test-card .chips{display:none}
-    .sub-l{margin-top:8px}
+    .sub-l{margin:5px 0 4px}.sub-l:first-of-type{margin-top:0}
+    .layout .lv-card-h{margin-bottom:8px}
     .seg{gap:2px;padding:3px}.seg button{padding:6px 7px;font-size:13px}
     .choice button{padding:9px 12px 9px 38px}.choice button::before{top:11px}
     .trk-pick{padding-top:11px;padding-bottom:11px}
@@ -258,6 +259,8 @@
         <h2 class="lv-card-h"><span class="n"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span>Оформлення <small>екран у класі й телефони учнів</small></h2>
         <div class="sub-l">Фон <b id="grad-name"></b></div>
         <div class="swatches" id="grad-row" role="radiogroup" aria-label="Фон"></div>
+        <div class="sub-l">Рухомий фон</div>
+        <div class="swatches" id="anim-row" role="radiogroup" aria-label="Рухомий фон"></div>
         <div class="sub-l">Візерунок <b id="pat-name"></b></div>
         <div class="swatches" id="pat-row" role="radiogroup" aria-label="Візерунок"></div>
       </section>
@@ -303,7 +306,7 @@
 import { PLAY_HOME,
   db, ref, get, update, requireTeacher, requirePerm, readParams, fatal, toast, safeStore,
   THEMES, PATTERNS, DEFAULT_THEME, applyTheme, LIVE_TYPES, ORDER_MAX, isLiveQuestion, shuffleOrdering, shuffleMatching, pageUrl, esc, plural, pickCount, confirmDlg,
-} from "./live-core.js?v=26";
+} from "./live-core.js?v=27";
 
 const $ = (id) => document.getElementById(id);
 const user = await requireTeacher();
@@ -470,9 +473,10 @@ function makeSwatches(host, items, key) {
     state[key] = b.dataset.id; persist(); renderTheme();
   });
 }
-makeSwatches($("grad-row"), Object.entries(THEMES).map(([id, t]) => [id, t.name]), "grad");
+makeSwatches($("grad-row"), Object.entries(THEMES).filter(([, t]) => !t.anim).map(([id, t]) => [id, t.name]), "grad");
+makeSwatches($("anim-row"), Object.entries(THEMES).filter(([, t]) => t.anim).map(([id, t]) => [id, t.name]), "grad");
 makeSwatches($("pat-row"), [["none", "Без візерунка"], ...Object.entries(PATTERNS).map(([id, p]) => [id, p.name])], "pat");
-document.querySelectorAll('#grad-row .sw').forEach(b => { b.style.background = THEMES[b.dataset.id].css; });
+document.querySelectorAll('#grad-row .sw, #anim-row .sw').forEach(b => { b.style.background = THEMES[b.dataset.id].css; });
 
 function renderTheme() {
   const grad = THEMES[state.grad];

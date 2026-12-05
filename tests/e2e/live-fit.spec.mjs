@@ -97,7 +97,7 @@ test("анімовані фони: темна основа й плями, на �
   const { readFileSync } = await import("node:fs");
   const src = readFileSync(new URL("../../live/live-core.js", import.meta.url), "utf8");
   const defs = [...src.matchAll(/"(a-[a-z]+)":\s*animTheme\("([^"]+)",\s*"([^"]+)",\s*\[([^\]]+)\]\)/g)];
-  expect(defs.length).toBeGreaterThanOrEqual(6);
+  expect(defs.length).toBeGreaterThanOrEqual(11);
   const lin = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
   const lum = c => .2126 * lin(c[0]) + .7152 * lin(c[1]) + .0722 * lin(c[2]);
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -130,5 +130,30 @@ test("анімований фон: рухається лише колір (ша�
   expect(r.anX).toBe("qfX"); expect(r.anY).toContain("qfY");    // рух по X і по Y з різними періодами
   expect(r.periods).toBeGreaterThan(2);                         // хвилі не синхронні
   expect(r.patAnimated).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test("усі рухомі стилі (хвилі, лава-лампа, вир, промені, боке, завіси) будують шар, анімують лише його й вимикаються при «зменшити рух»", async ({ page, errors }) => {
+  await page.goto("/404.html");
+  const r = await page.evaluate(async () => {
+    const m = await import("/live/live-core.js?v=27");
+    document.body.innerHTML = '<div id="g" style="position:fixed;inset:0"></div><div id="p" style="position:fixed;inset:0"></div>';
+    const out = {};
+    for (const id of Object.keys(m.THEMES).filter(k => m.THEMES[k].anim)) {
+      m.applyTheme({ grad: id, pat: "hex" }, document.getElementById("g"), document.getElementById("p"));
+      const box = document.querySelector("#g > .qf-blobs");
+      const kids = box ? box.querySelectorAll("*").length : 0;
+      const animated = box ? [...box.querySelectorAll("*")].filter(e => getComputedStyle(e).animationName !== "none").length : 0;
+      out[id] = { kind: box?.className, kids, animated };
+    }
+    m.applyTheme({ grad: "g-default", pat: "grid" }, document.getElementById("g"), document.getElementById("p"));   // звичайний фон прибирає шар
+    out.after = document.querySelectorAll("#g > .qf-blobs").length;
+    return out;
+  });
+  const ids = Object.keys(r).filter(k => k !== "after");
+  expect(ids.length).toBeGreaterThanOrEqual(11);
+  for (const id of ids) { expect(r[id].kids, id).toBeGreaterThanOrEqual(2); expect(r[id].animated, id).toBeGreaterThanOrEqual(2); }   // «Вир» — два шари, решта — 5+
+  expect(new Set(ids.map(i => r[i].kind)).size).toBeGreaterThanOrEqual(6);     // різні стилі руху
+  expect(r.after).toBe(0);
   expect(errors).toEqual([]);
 });

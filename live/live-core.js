@@ -254,7 +254,31 @@ const BLOBS = {
     [0, 25, 30, 55, 1, 28, 22, 17, 13, 0, 50, .6, 1, 7, -5], [1, 75, 35, 60, 1, 26, 24, 20, 15, 0, -60, .6, 1, 8, -12],
     [2, 50, 70, 70, 1, 30, 20, 24, 17, 0, 40, .55, .95, 9, -3], [0, 80, 80, 45, 1, 22, 18, 16, 12, 0, -40, .5, .95, 6, -9], [1, 18, 78, 48, 1, 22, 18, 19, 14, 0, 30, .5, .9, 7, -15]],
 };
+Object.assign(THEMES, {
+  "a-lamp":     animTheme("Лава-лампа",   "linear-gradient(160deg,#2D0F3E,#12061F)", ["rgba(249,115,22,.46)", "rgba(236,72,153,.42)", "rgba(168,85,247,.4)"]),
+  "a-vortex":   animTheme("Вир",          "linear-gradient(160deg,#140A33,#070418)", ["rgba(147,51,234,.5)", "rgba(219,39,119,.38)", "rgba(59,130,246,.4)"]),
+  "a-beams":    animTheme("Промені",      "linear-gradient(160deg,#0B1030,#05071A)", ["rgba(34,211,238,.42)", "rgba(217,70,239,.42)", "rgba(99,102,241,.45)"]),
+  "a-bokeh":    animTheme("Боке",         "linear-gradient(160deg,#0F1B3D,#060A1E)", ["rgba(251,191,36,.45)", "rgba(244,114,182,.42)", "rgba(56,189,248,.42)"]),
+  "a-curtains": animTheme("Завіси сяйва", "linear-gradient(160deg,#04141F,#070A1E)", ["rgba(52,211,153,.5)", "rgba(34,211,238,.42)", "rgba(168,85,247,.42)"]),
+});
+// Стиль руху: без запису — «хвилі» світла (BLOBS); решта малюється власними фабриками нижче
+const KINDS = { "a-lamp": "lamp", "a-vortex": "vortex", "a-beams": "beams", "a-bokeh": "bokeh", "a-curtains": "curtains" };
 for (const id in BLOBS) THEMES[id].blobs = BLOBS[id];
+
+// ── Фабрики рухомих фонів: повертають HTML шару; випадковість із зерном, тож вигляд стабільний ──
+function seeded(id) { let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); let a = h >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const withA = (c, a) => c.replace(/rgba\(([^)]+),[.\d]+\)/, `rgba($1,${a})`);
+const FX = {
+  blobs: (th) => th.blobs.map(([ci, x, y, w, ar, ax, ay, tx, ty, r, rd, o0, o1, tb, dl]) =>
+    `<i class="qf-bl" style="--c:${th.anim[ci]};--x:${x}%;--y:${y}%;--w:${w};--ar:${ar};--ax:${ax};--ay:${ay};--tx:${tx}s;--ty:${ty}s;--r:${r}deg;--rd:${rd}deg;--o0:${o0};--o1:${o1};--tb:${tb}s;--dl:${dl}s"><b></b></i>`).join(""),
+  // липкі кулі: малюються вдвічі меншими й збільшуються, щоб фільтр «злипання» коштував вчетверо менше
+  lamp: (th, R) => `<div class="qf-lamp">${Array.from({ length: 9 }, (_, i) => `<i class="qf-ball" style="--x:${8 + R() * 84}%;--y:${10 + R() * 80}%;--s:${11 + R() * 13};--c:${withA(th.anim[i % 3], .46)};--ax:${8 + R() * 18};--ay:${8 + R() * 14};--tx:${13 + R() * 13}s;--ty:${11 + R() * 11}s;--dl:${-R() * 25}s"><b></b></i>`).join("")}</div>`,
+  vortex: (th) => { const [a, b, c] = th.anim; return `<div class="qf-sp" style="background:conic-gradient(from 0deg,${withA(a, 0)},${withA(a, .75)} 14%,${withA(b, 0)} 30%,${withA(c, .7)} 50%,${withA(b, 0)} 68%,${withA(a, .65)} 84%,${withA(a, 0)});--t:70s"></div>`
+    + `<div class="qf-sp" style="background:conic-gradient(from 90deg,${withA(c, 0)},${withA(b, .7)} 18%,${withA(a, 0)} 36%,${withA(b, .65)} 60%,${withA(c, 0)} 80%);left:35%;top:60%;animation-direction:reverse;--t:110s;--m:52%"></div>`; },
+  beams: (th, R) => Array.from({ length: 7 }, (_, i) => `<div class="qf-bm" style="--x:${12 + i * 13 + (R() - .5) * 8}%;--w:${9 + R() * 9};--c:${withA(th.anim[i % 3], .6)};--a:${10 + R() * 16};--t:${9 + R() * 8}s;--b:${5 + R() * 5}s;--dl:${-R() * 14}s"></div>`).join(""),
+  bokeh: (th, R) => Array.from({ length: 30 }, (_, i) => { const s = 3 + R() * 11; return `<div class="qf-bk" style="--x:${R() * 100}%;--s:${s};--c:${withA(th.anim[i % 3], s > 8 ? .4 : .55)};--bl:${s > 9 ? 6 : s > 6 ? 3 : 1}px;--t:${30 + R() * 40}s;--ts:${5 + R() * 5}s;--tw:${3 + R() * 5}s;--dl:${-R() * 60}s"><i></i></div>`; }).join(""),
+  curtains: (th, R) => Array.from({ length: 9 }, (_, i) => `<div class="qf-cu" style="--x:${6 + i * 11.5 + (R() - .5) * 6}%;--w:${7 + R() * 8};--h:${70 + R() * 30}%;--c:${withA(th.anim[i % 3], .52)};--t:${7 + R() * 7}s;--t2:${9 + R() * 8}s;--t3:${6 + R() * 6}s;--dl:${-R() * 14}s"></div>`).join(""),
+};
 
 let _animCss = false;
 function ensureAnimCss() {
@@ -270,17 +294,41 @@ function ensureAnimCss() {
 @keyframes qfX{from{transform:translate3d(calc(var(--ax) * var(--u) * -1),0,0)}to{transform:translate3d(calc(var(--ax) * var(--u)),0,0)}}
 @keyframes qfY{from{transform:translate3d(0,calc(var(--ay) * var(--u) * -1),0) rotate(var(--r)) scale(.9)}to{transform:translate3d(0,calc(var(--ay) * var(--u)),0) rotate(calc(var(--r) + var(--rd))) scale(1.1)}}
 @keyframes qfB{from{opacity:var(--o0)}to{opacity:var(--o1)}}
-@media (prefers-reduced-motion:reduce){.qf-bl,.qf-bl>b{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.qf-bl,.qf-bl>b{animation:none}}
+.qf-lamp{position:absolute;left:0;top:0;width:50%;height:50%;transform:scale(2);transform-origin:0 0;filter:url(#qf-goo);opacity:.7;--u:.5vmax}
+@supports (width:1cqmax){.qf-lamp{--u:.5cqmax}}
+.qf-ball{position:absolute;left:var(--x);top:var(--y);width:calc(var(--s) * var(--u));aspect-ratio:1;translate:-50% -50%;animation:qfX var(--tx) ease-in-out var(--dl) infinite alternate}
+.qf-ball>b{display:block;width:100%;height:100%;border-radius:50%;background:var(--c);animation:qfBy var(--ty) ease-in-out var(--dl) infinite alternate}
+@keyframes qfBy{from{transform:translateY(calc(var(--ay) * var(--u) * -1)) scale(.85)}to{transform:translateY(calc(var(--ay) * var(--u))) scale(1.15)}}
+.qf-sp{position:absolute;left:50%;top:50%;width:calc(130 * var(--u));aspect-ratio:1;translate:-50% -50%;border-radius:50%;filter:blur(22px);-webkit-mask-image:radial-gradient(circle,#000 8%,transparent var(--m,62%));mask-image:radial-gradient(circle,#000 8%,transparent var(--m,62%));animation:qfSpin var(--t) linear infinite}
+@keyframes qfSpin{to{transform:rotate(360deg)}}
+.qf-bm{position:absolute;top:-12%;left:var(--x);width:calc(var(--w) * var(--u));height:calc(150 * var(--u));translate:-50% 0;transform-origin:50% 0;background:linear-gradient(to bottom,var(--c),transparent 78%);filter:blur(10px);-webkit-mask-image:linear-gradient(to right,transparent,#000 50%,transparent);mask-image:linear-gradient(to right,transparent,#000 50%,transparent);animation:qfSw var(--t) ease-in-out var(--dl) infinite alternate,qfBr var(--b) ease-in-out var(--dl) infinite alternate}
+@keyframes qfSw{from{transform:rotate(calc(var(--a) * -1deg))}to{transform:rotate(calc(var(--a) * 1deg))}}
+@keyframes qfBr{from{opacity:.35}to{opacity:1}}
+.qf-bk{position:absolute;left:var(--x);bottom:calc(-20 * var(--u));width:calc(var(--s) * var(--u));aspect-ratio:1;animation:qfFl var(--t) linear var(--dl) infinite}
+.qf-bk>i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,var(--c) 0,var(--c) 38%,transparent 70%);filter:blur(var(--bl));animation:qfSy var(--ts) ease-in-out var(--dl) infinite alternate,qfTw var(--tw) ease-in-out var(--dl) infinite alternate}
+@keyframes qfFl{from{transform:translateY(0)}to{transform:translateY(calc(-1 * (100cqh + 40 * var(--u))))}}
+@supports not (height:1cqh){@keyframes qfFl{from{transform:translateY(0)}to{transform:translateY(-140vh)}}}
+@keyframes qfSy{from{transform:translateX(calc(-2 * var(--u)))}to{transform:translateX(calc(2 * var(--u)))}}
+@keyframes qfTw{from{opacity:.35}to{opacity:1}}
+.qf-cu{position:absolute;bottom:-8%;left:var(--x);width:calc(var(--w) * var(--u));height:var(--h);translate:-50% 0;transform-origin:50% 100%;background:linear-gradient(to top,transparent 0,var(--c) 38%,transparent 100%);filter:blur(12px);animation:qfSk var(--t) ease-in-out var(--dl) infinite alternate,qfSc var(--t2) ease-in-out var(--dl) infinite alternate,qfOp var(--t3) ease-in-out var(--dl) infinite alternate}
+@keyframes qfSk{from{transform:skewX(-14deg) translateX(calc(-2 * var(--u)))}to{transform:skewX(14deg) translateX(calc(2 * var(--u)))}}
+@keyframes qfSc{from{scale:1 .72}to{scale:1 1.08}}
+@keyframes qfOp{from{opacity:.3}to{opacity:.85}}
+@media (prefers-reduced-motion:reduce){.qf-blobs *{animation:none!important}}`;
   document.head.appendChild(st);
+  const f = document.createElement("div");
+  f.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="qf-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"/></filter></defs></svg>';
+  document.body.appendChild(f.firstChild);
 }
 function setBlobs(gradEl, id, th) {
   const cur = gradEl.querySelector(":scope > .qf-blobs");
-  if (!th || !th.blobs) { cur?.remove(); delete gradEl.dataset.qfBlobs; return; }
+  const kind = KINDS[id] || "blobs";
+  if (!th || !(th.blobs || KINDS[id])) { cur?.remove(); delete gradEl.dataset.qfBlobs; return; }
   if (cur && gradEl.dataset.qfBlobs === id) return;
   cur?.remove();
-  const box = document.createElement("div"); box.className = "qf-blobs"; box.setAttribute("aria-hidden", "true");
-  box.innerHTML = th.blobs.map(([ci, x, y, w, ar, ax, ay, tx, ty, r, rd, o0, o1, tb, dl]) =>
-    `<i class="qf-bl" style="--c:${th.anim[ci]};--x:${x}%;--y:${y}%;--w:${w};--ar:${ar};--ax:${ax};--ay:${ay};--tx:${tx}s;--ty:${ty}s;--r:${r}deg;--rd:${rd}deg;--o0:${o0};--o1:${o1};--tb:${tb}s;--dl:${dl}s"><b></b></i>`).join("");
+  const box = document.createElement("div"); box.className = "qf-blobs qf-k-" + kind; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = FX[kind](th, seeded(id));
   gradEl.prepend(box); gradEl.dataset.qfBlobs = id;
 }
 
