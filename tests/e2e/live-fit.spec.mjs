@@ -121,11 +121,14 @@ test("анімований фон: рухається лише колір (ша�
   await page.waitForTimeout(800);
   const r = await page.evaluate(() => {
     const g = document.getElementById("theme-overlay"), p = document.getElementById("pattern-overlay");
-    const an = getComputedStyle(g, "::before").animationName, pa = getComputedStyle(p).animationName;
-    return { cls: g.classList.contains("qf-anim"), an, pa, patAnimated: pa !== "none" };
+    const bl = [...g.querySelectorAll(".qf-bl")], pa = getComputedStyle(p).animationName;
+    return { cls: g.classList.contains("qf-anim"), n: bl.length, anX: getComputedStyle(bl[0]).animationName, anY: getComputedStyle(bl[0].firstElementChild).animationName,
+      periods: new Set(bl.map(b => getComputedStyle(b).animationDuration)).size, patAnimated: pa !== "none" };
   });
   expect(r.cls).toBe(true);
-  expect(r.an).toBe("qfDriftA");
+  expect(r.n).toBeGreaterThanOrEqual(5);                       // кілька хвиль світла
+  expect(r.anX).toBe("qfX"); expect(r.anY).toContain("qfY");    // рух по X і по Y з різними періодами
+  expect(r.periods).toBeGreaterThan(2);                         // хвилі не синхронні
   expect(r.patAnimated).toBe(false);
   expect(errors).toEqual([]);
 });
