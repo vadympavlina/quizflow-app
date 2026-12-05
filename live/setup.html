@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://quizflow-8a978-default-rtdb.europe-west1.firebasedatabase.app">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="live-core.js?v=27">
+<link rel="modulepreload" href="live-core.js?v=28">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js">
@@ -135,6 +135,7 @@
     .trk-pick{padding-top:11px;padding-bottom:11px}
     .opt{padding:6px 2px}
     .swatches{grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:5px}.sw{border-radius:7px}
+    @media (min-width:1280px){#anim-row{grid-template-columns:repeat(var(--n,17),1fr);gap:3px}#anim-row .sw{border-radius:6px}}
     .preview{aspect-ratio:16/8}
     .time-row{flex-wrap:nowrap}
   }
@@ -306,7 +307,7 @@
 import { PLAY_HOME,
   db, ref, get, update, requireTeacher, requirePerm, readParams, fatal, toast, safeStore,
   THEMES, PATTERNS, DEFAULT_THEME, applyTheme, LIVE_TYPES, ORDER_MAX, isLiveQuestion, shuffleOrdering, shuffleMatching, pageUrl, esc, plural, pickCount, confirmDlg,
-} from "./live-core.js?v=27";
+} from "./live-core.js?v=28";
 
 const $ = (id) => document.getElementById(id);
 const user = await requireTeacher();
@@ -467,6 +468,7 @@ document.querySelectorAll("#scoring button").forEach(b => b.addEventListener("cl
 
 // ─── Фон і візерунок ───────────────────────────────────────────────────
 function makeSwatches(host, items, key) {
+  host.style.setProperty("--n", items.length);
   host.innerHTML = items.map(([id, name]) => { const an = key === "grad" && THEMES[id]?.anim; return `<button type="button" class="sw${id === "none" ? " none" : ""}${an ? " anim" : ""}" role="radio" data-k="${key}" data-id="${id}" title="${esc(name)}${an ? " · рухомий фон" : ""}" aria-label="${esc(name)}${an ? ", рухомий фон" : ""}">${id === "none" ? "∅" : ""}</button>`; }).join("");
   host.addEventListener("click", (e) => {
     const b = e.target.closest(".sw"); if (!b) return;
