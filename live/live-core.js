@@ -216,8 +216,9 @@ export const THEMES = {
   "g-magenta":   { name:"Магента", css:"radial-gradient(70% 55% at 12% 6%,rgba(232,121,249,0.42),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(244,114,182,0.24),transparent 64%),linear-gradient(155deg,#7A1A82,#280A33)" },
 };
 
-// Анімовані фони: кольорові «плями» повільно пливуть (лише колір; візерунок стоїть на місці).
-// css — статичний знімок для зразків, base — темна основа, на якій рухаються плями.
+// Анімовані фони: 5 «хвиль» світла на фон, кожна зі своєю траєкторією, обертанням і диханням яскравості.
+// Рух лише кольору (візерунок стоїть на місці). Анімуються тільки transform і opacity, тому це дешево для відеокарти.
+// css — статичний знімок для зразків, base — темна основа, anim — кольори плям.
 const animTheme = (name, base, [c1, c2, c3]) => ({
   name, anim: [c1, c2, c3], base,
   css: `radial-gradient(60% 50% at 25% 30%,${c1},transparent 70%),radial-gradient(55% 50% at 75% 65%,${c2},transparent 70%),radial-gradient(50% 45% at 65% 22%,${c3},transparent 70%),${base}`,
@@ -230,20 +231,57 @@ Object.assign(THEMES, {
   "a-sunset": animTheme("Захід",          "linear-gradient(160deg,#2D0F3E,#12061F)", ["rgba(249,115,22,.46)", "rgba(236,72,153,.42)", "rgba(168,85,247,.4)"]),
   "a-neon":   animTheme("Неон",           "linear-gradient(160deg,#0B1030,#05071A)", ["rgba(34,211,238,.42)", "rgba(217,70,239,.42)", "rgba(99,102,241,.45)"]),
 });
+// Хвиля: [колір 0-2, x%, y%, ширина (% більшої сторони), висота/ширина, хід по X, хід по Y (% більшої сторони),
+//         секунд на X, секунд на Y, кут, поворот, прозорість від, до, секунд «дихання», зсув старту]
+// Різні періоди по X і по Y дають органічну криву (як фігура Ліссажу), а не їзду туди-сюди.
+const BLOBS = {
+  "a-aurora": [  // широкі стрічки, що плавно гойдаються
+    [0, 28, 26, 95, .42, 20, 5, 27, 19, -16, 22, .55, 1, 11, -9], [1, 72, 38, 90, .46, 18, 7, 33, 23, 14, -18, .5, .95, 14, -17],
+    [2, 50, 18, 80, .5, 24, 4, 39, 28, -6, 14, .45, .9, 17, -3], [0, 24, 74, 90, .5, 16, 8, 35, 26, 10, -14, .4, .85, 13, -21], [1, 80, 76, 80, .55, 14, 6, 29, 31, -12, 16, .4, .8, 19, -12]],
+  "a-lava": [    // повільні кулі, що піднімаються й тануть
+    [0, 30, 86, 70, 1, 12, 22, 34, 24, 0, 40, .6, 1, 12, -8], [1, 70, 92, 80, 1, 14, 24, 41, 28, 0, -50, .55, 1, 15, -18],
+    [2, 52, 78, 60, 1, 18, 18, 30, 21, 0, 60, .4, .8, 10, -4], [0, 86, 70, 55, 1, 10, 20, 37, 26, 0, -35, .45, .9, 13, -25], [1, 14, 60, 60, 1, 10, 22, 45, 33, 0, 45, .4, .85, 16, -14]],
+  "a-nebula": [  // еліпси, що повільно обертаються, як вир
+    [0, 35, 35, 90, .5, 16, 12, 46, 33, -30, 120, .55, 1, 15, -10], [1, 68, 55, 85, .45, 14, 14, 52, 38, 40, -140, .5, .95, 19, -24],
+    [2, 50, 75, 80, .5, 18, 10, 58, 42, 10, 100, .5, .9, 23, -6], [0, 78, 22, 60, .6, 12, 10, 40, 29, -50, -90, .4, .85, 17, -30], [1, 22, 68, 65, .6, 12, 12, 49, 36, 20, 110, .4, .8, 21, -16]],
+  "a-deep": [    // довгі хвилі й яскраві відблиски, що швидше мерехтять
+    [0, 40, 28, 110, .28, 26, 3, 36, 26, -4, 6, .5, .9, 16, -8], [2, 62, 52, 120, .3, 28, 4, 43, 31, 3, -6, .45, .85, 19, -20],
+    [1, 36, 78, 110, .3, 24, 3, 40, 29, -3, 5, .45, .85, 22, -13], [1, 68, 26, 30, 1, 18, 14, 15, 11, 0, 30, .35, .9, 7, -3], [0, 26, 58, 26, 1, 16, 16, 18, 13, 0, -30, .3, .8, 9, -6]],
+  "a-sunset": [  // смуги над горизонтом, що дихають
+    [0, 50, 92, 130, .4, 18, 4, 40, 28, 0, 4, .6, 1, 18, -9], [1, 40, 70, 120, .38, 22, 6, 46, 33, 3, -5, .5, .95, 22, -20],
+    [2, 60, 28, 110, .5, 20, 6, 52, 36, -4, 5, .45, .9, 26, -5], [0, 85, 52, 50, 1, 12, 10, 30, 22, 0, 25, .4, .8, 14, -14], [1, 12, 40, 55, 1, 12, 10, 34, 25, 0, -25, .35, .8, 16, -2]],
+  "a-neon": [    // швидші яскраві кулі, що пульсують
+    [0, 25, 30, 55, 1, 28, 22, 17, 13, 0, 50, .6, 1, 7, -5], [1, 75, 35, 60, 1, 26, 24, 20, 15, 0, -60, .6, 1, 8, -12],
+    [2, 50, 70, 70, 1, 30, 20, 24, 17, 0, 40, .55, .95, 9, -3], [0, 80, 80, 45, 1, 22, 18, 16, 12, 0, -40, .5, .95, 6, -9], [1, 18, 78, 48, 1, 22, 18, 19, 14, 0, 30, .5, .9, 7, -15]],
+};
+for (const id in BLOBS) THEMES[id].blobs = BLOBS[id];
+
 let _animCss = false;
 function ensureAnimCss() {
   if (_animCss || typeof document === "undefined") return; _animCss = true;
+  const noise = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
   const st = document.createElement("style");
-  st.textContent = `.qf-anim{overflow:hidden}
-.qf-anim::before,.qf-anim::after{content:"";position:absolute;inset:-30%;pointer-events:none;will-change:transform}
-.qf-anim::before{background:radial-gradient(46% 42% at 24% 30%,var(--b1),transparent 70%),radial-gradient(42% 40% at 76% 68%,var(--b2),transparent 70%);animation:qfDriftA 38s ease-in-out infinite alternate}
-.qf-anim::after{background:radial-gradient(44% 40% at 66% 22%,var(--b3),transparent 70%),radial-gradient(40% 38% at 28% 78%,var(--b1),transparent 70%);animation:qfDriftB 52s ease-in-out infinite alternate}
-.qf-anim{--amp:1}
-@media (max-width:700px){.qf-anim{--amp:2}}
-@keyframes qfDriftA{from{transform:translate3d(calc(-7% * var(--amp)),calc(-5% * var(--amp)),0) scale(1)}to{transform:translate3d(calc(8% * var(--amp)),calc(6% * var(--amp)),0) scale(calc(1 + .12 * var(--amp)))}}
-@keyframes qfDriftB{from{transform:translate3d(calc(8% * var(--amp)),calc(-6% * var(--amp)),0) scale(calc(1 + .08 * var(--amp)))}to{transform:translate3d(calc(-7% * var(--amp)),calc(7% * var(--amp)),0) scale(.98)}}
-@media (prefers-reduced-motion:reduce){.qf-anim::before,.qf-anim::after{animation:none}}`;
+  st.textContent = `.qf-anim{overflow:hidden;container-type:size}
+.qf-blobs{position:absolute;inset:0;overflow:hidden;pointer-events:none;--u:1vmax}
+@supports (width:1cqmax){.qf-blobs{--u:1cqmax}}
+.qf-blobs::after{content:"";position:absolute;inset:0;background-image:${noise};background-size:160px 160px;opacity:.06}
+.qf-bl{position:absolute;left:var(--x);top:var(--y);width:calc(var(--w) * var(--u));aspect-ratio:calc(1 / var(--ar));translate:-50% -50%;will-change:transform;animation:qfX var(--tx) ease-in-out var(--dl) infinite alternate}
+.qf-bl>b{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);will-change:transform,opacity;animation:qfY var(--ty) ease-in-out var(--dl) infinite alternate,qfB var(--tb) ease-in-out var(--dl) infinite alternate}
+@keyframes qfX{from{transform:translate3d(calc(var(--ax) * var(--u) * -1),0,0)}to{transform:translate3d(calc(var(--ax) * var(--u)),0,0)}}
+@keyframes qfY{from{transform:translate3d(0,calc(var(--ay) * var(--u) * -1),0) rotate(var(--r)) scale(.9)}to{transform:translate3d(0,calc(var(--ay) * var(--u)),0) rotate(calc(var(--r) + var(--rd))) scale(1.1)}}
+@keyframes qfB{from{opacity:var(--o0)}to{opacity:var(--o1)}}
+@media (prefers-reduced-motion:reduce){.qf-bl,.qf-bl>b{animation:none}}`;
   document.head.appendChild(st);
+}
+function setBlobs(gradEl, id, th) {
+  const cur = gradEl.querySelector(":scope > .qf-blobs");
+  if (!th || !th.blobs) { cur?.remove(); delete gradEl.dataset.qfBlobs; return; }
+  if (cur && gradEl.dataset.qfBlobs === id) return;
+  cur?.remove();
+  const box = document.createElement("div"); box.className = "qf-blobs"; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = th.blobs.map(([ci, x, y, w, ar, ax, ay, tx, ty, r, rd, o0, o1, tb, dl]) =>
+    `<i class="qf-bl" style="--c:${th.anim[ci]};--x:${x}%;--y:${y}%;--w:${w};--ar:${ar};--ax:${ax};--ay:${ay};--tx:${tx}s;--ty:${ty}s;--r:${r}deg;--rd:${rd}deg;--o0:${o0};--o1:${o1};--tb:${tb}s;--dl:${dl}s"><b></b></i>`).join("");
+  gradEl.prepend(box); gradEl.dataset.qfBlobs = id;
 }
 
 const PAT_DEFS = [
@@ -272,8 +310,9 @@ export function applyTheme(theme, gradEl, patEl) {
   if (gradEl) {
     const th = THEMES[t.grad] || THEMES[DEFAULT_THEME.grad];
     gradEl.style.background = th.anim ? th.base : th.css;
-    if (th.anim) { ensureAnimCss(); th.anim.forEach((c, i) => gradEl.style.setProperty(`--b${i + 1}`, c)); }
+    if (th.anim) ensureAnimCss();
     gradEl.classList.toggle("qf-anim", !!th.anim);
+    setBlobs(gradEl, t.grad, th.anim ? th : null);
     gradEl.style.opacity = "1";
   }
   if (patEl) {
