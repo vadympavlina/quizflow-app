@@ -216,6 +216,34 @@ export const THEMES = {
   "g-magenta":   { name:"Магента", css:"radial-gradient(70% 55% at 12% 6%,rgba(232,121,249,0.42),transparent 66%),radial-gradient(65% 55% at 94% 98%,rgba(244,114,182,0.24),transparent 64%),linear-gradient(155deg,#7A1A82,#280A33)" },
 };
 
+// Анімовані фони: кольорові «плями» повільно пливуть (лише колір; візерунок стоїть на місці).
+// css — статичний знімок для зразків, base — темна основа, на якій рухаються плями.
+const animTheme = (name, base, [c1, c2, c3]) => ({
+  name, anim: [c1, c2, c3], base,
+  css: `radial-gradient(60% 50% at 25% 30%,${c1},transparent 70%),radial-gradient(55% 50% at 75% 65%,${c2},transparent 70%),radial-gradient(50% 45% at 65% 22%,${c3},transparent 70%),${base}`,
+});
+Object.assign(THEMES, {
+  "a-aurora": animTheme("Північне сяйво", "linear-gradient(160deg,#06202E,#0A0F2E)", ["rgba(16,185,129,.5)", "rgba(6,182,212,.42)", "rgba(124,58,237,.42)"]),
+  "a-lava":   animTheme("Лава",           "linear-gradient(160deg,#2A0A08,#14040A)", ["rgba(234,88,12,.5)", "rgba(220,38,38,.45)", "rgba(236,72,153,.32)"]),
+  "a-nebula": animTheme("Туманність",     "linear-gradient(160deg,#140A33,#070418)", ["rgba(147,51,234,.5)", "rgba(219,39,119,.38)", "rgba(59,130,246,.4)"]),
+  "a-deep":   animTheme("Морське дно",    "linear-gradient(160deg,#052238,#030C22)", ["rgba(14,165,233,.46)", "rgba(20,184,166,.42)", "rgba(37,99,235,.42)"]),
+  "a-sunset": animTheme("Захід",          "linear-gradient(160deg,#2D0F3E,#12061F)", ["rgba(249,115,22,.46)", "rgba(236,72,153,.42)", "rgba(168,85,247,.4)"]),
+  "a-neon":   animTheme("Неон",           "linear-gradient(160deg,#0B1030,#05071A)", ["rgba(34,211,238,.42)", "rgba(217,70,239,.42)", "rgba(99,102,241,.45)"]),
+});
+let _animCss = false;
+function ensureAnimCss() {
+  if (_animCss || typeof document === "undefined") return; _animCss = true;
+  const st = document.createElement("style");
+  st.textContent = `.qf-anim{overflow:hidden}
+.qf-anim::before,.qf-anim::after{content:"";position:absolute;inset:-22%;pointer-events:none;will-change:transform}
+.qf-anim::before{background:radial-gradient(46% 42% at 24% 30%,var(--b1),transparent 70%),radial-gradient(42% 40% at 76% 68%,var(--b2),transparent 70%);animation:qfDriftA 38s ease-in-out infinite alternate}
+.qf-anim::after{background:radial-gradient(44% 40% at 66% 22%,var(--b3),transparent 70%),radial-gradient(40% 38% at 28% 78%,var(--b1),transparent 70%);animation:qfDriftB 52s ease-in-out infinite alternate}
+@keyframes qfDriftA{from{transform:translate3d(-7%,-5%,0) scale(1)}to{transform:translate3d(8%,6%,0) scale(1.12)}}
+@keyframes qfDriftB{from{transform:translate3d(8%,-6%,0) scale(1.08)}to{transform:translate3d(-7%,7%,0) scale(.98)}}
+@media (prefers-reduced-motion:reduce){.qf-anim::before,.qf-anim::after{animation:none}}`;
+  document.head.appendChild(st);
+}
+
 const PAT_DEFS = [
   ["grid","Сітка","72px 72px"],
   ["dots","Крапки","32px 32px"],
@@ -240,7 +268,10 @@ export const DEFAULT_THEME = { grad: "g-default", pat: "grid" };
 export function applyTheme(theme, gradEl, patEl) {
   const t = { ...DEFAULT_THEME, ...(theme || {}) };
   if (gradEl) {
-    gradEl.style.background = (THEMES[t.grad] || THEMES[DEFAULT_THEME.grad]).css;
+    const th = THEMES[t.grad] || THEMES[DEFAULT_THEME.grad];
+    gradEl.style.background = th.anim ? th.base : th.css;
+    if (th.anim) { ensureAnimCss(); th.anim.forEach((c, i) => gradEl.style.setProperty(`--b${i + 1}`, c)); }
+    gradEl.classList.toggle("qf-anim", !!th.anim);
     gradEl.style.opacity = "1";
   }
   if (patEl) {
