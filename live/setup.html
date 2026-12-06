@@ -103,15 +103,25 @@
   .trk-play{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:1px solid var(--line-2);background:#fff;display:grid;place-items:center;color:var(--accent);cursor:pointer;transition:background .15s,color .15s}
   .trk-play:hover{background:var(--accent-soft)}
   .trk-play.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:7px}
-  .sw{aspect-ratio:1;border-radius:9px;border:0;padding:0;cursor:pointer;position:relative;transition:transform .12s, box-shadow .15s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-  .sw:hover{transform:translateY(-2px)}
-  .sw.anim::before{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.25);animation:swPulse 2.4s ease-in-out infinite}
+  /* Оформлення: смуги великих карток з назвами (фони) і візерунків */
+  .bgtabs{margin-left:auto;display:inline-flex;padding:3px;gap:2px;background:var(--card-2);border:1px solid var(--line);border-radius:11px}
+  .bgtabs button{border:0;background:transparent;padding:5px 11px;border-radius:8px;font:700 13px var(--font);color:var(--ink-2);cursor:pointer;white-space:nowrap}
+  .bgtabs button i{font:600 11px var(--mono);font-style:normal;opacity:.6;margin-left:5px}
+  .bgtabs button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(29,25,48,.14)}
+  .strip-w{position:relative}
+  .strip{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x proximity;padding:5px 3px 8px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+  .tile{position:relative;flex:none;width:104px;aspect-ratio:16/10;scroll-snap-align:start;border-radius:11px;overflow:hidden;cursor:pointer;border:0;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);transition:transform .12s,box-shadow .15s}
+  .tile:hover{transform:translateY(-2px)}
+  .tile .cap{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;background:linear-gradient(transparent,rgba(0,0,0,.58));color:#fff;font:700 11.5px var(--font);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .mv{position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.25);animation:swPulse 2.4s ease-in-out infinite}
   @keyframes swPulse{50%{opacity:.35;transform:scale(.8)}}
-  @media (prefers-reduced-motion:reduce){.sw.anim::before{animation:none}}
-  .sw.on{box-shadow:0 0 0 2px var(--card), 0 0 0 4.5px var(--accent)}
-  .sw.on::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translate(-50%,-62%) rotate(45deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
-  .sw.none{background:var(--card-2);color:var(--ink-3);font-size:18px;box-shadow:inset 0 0 0 1.5px var(--line-2)}
+  @media (prefers-reduced-motion:reduce){.tile .mv{animation:none}}
+  .tile.on{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px var(--accent)}
+  .tile.on::after{content:"";position:absolute;right:7px;bottom:8px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+  .strip.pst .tile{width:64px;aspect-ratio:1}
+  .tile.none{background:var(--card-2);color:var(--ink-3);display:grid;place-items:center;font-size:20px;box-shadow:inset 0 0 0 1.5px var(--line-2)}
+  .sarr{position:absolute;top:calc(50% - 3px);transform:translateY(-50%);width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.96);box-shadow:0 3px 10px rgba(29,25,48,.28);cursor:pointer;z-index:3;display:grid;place-items:center;color:var(--ink)}
+  .sarr:hover{color:var(--accent)}.sarr.l{left:-8px}.sarr.r{right:-8px}.sarr[hidden]{display:none}
   .sub-l{font-size:12.5px;font-weight:600;color:var(--ink-3);margin:12px 0 7px;display:flex;justify-content:space-between}
   .sub-l:first-of-type{margin-top:0}
   .sub-l b{color:var(--ink-2);font-weight:600}
@@ -134,16 +144,10 @@
     .choice button{padding:9px 12px 9px 38px}.choice button::before{top:11px}
     .trk-pick{padding-top:11px;padding-bottom:11px}
     .opt{padding:6px 2px}
-    .swatches{grid-template-columns:repeat(auto-fill,minmax(24px,1fr));gap:5px}.sw{border-radius:7px}
-    @media (min-width:1280px){#anim-row{grid-template-columns:repeat(var(--n,17),1fr);gap:3px}#anim-row .sw{border-radius:6px}}
+    .tile{width:92px}.strip.pst .tile{width:52px}.strip{padding:4px 3px 6px;gap:8px}.tile .cap{padding:10px 7px 4px;font-size:11px}
     .preview{aspect-ratio:16/8}
     .time-row{flex-wrap:nowrap}
   }
-  @media (min-width:1001px) and (min-height:781px){
-    .swatches{grid-template-columns:repeat(7,1fr);gap:7px}
-    .sw{aspect-ratio:16/10;border-radius:9px}
-  }
-  @media (pointer:coarse){.swatches{grid-template-columns:repeat(auto-fill,minmax(36px,1fr))!important}}
   .switch{margin-left:auto;width:42px;height:24px;border-radius:999px;background:var(--line-2);position:relative;flex:0 0 auto;transition:background .2s}
   .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
   .opt[aria-checked="true"] .switch{background:var(--accent)}
@@ -257,13 +261,10 @@
     </div>
     <div class="col">
       <section class="lv-card">
-        <h2 class="lv-card-h"><span class="n"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span>Оформлення <small>екран у класі й телефони учнів</small></h2>
-        <div class="sub-l">Фон <b id="grad-name"></b></div>
-        <div class="swatches" id="grad-row" role="radiogroup" aria-label="Фон"></div>
-        <div class="sub-l">Рухомий фон</div>
-        <div class="swatches" id="anim-row" role="radiogroup" aria-label="Рухомий фон"></div>
+        <h2 class="lv-card-h"><span class="n"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2-.6-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span>Оформлення <span class="bgtabs" id="bg-tabs" role="tablist" aria-label="Тип фону"><button type="button" role="tab" data-t="s">Звичайні<i id="n-s"></i></button><button type="button" role="tab" data-t="a">Рухомі<i id="n-a"></i></button></span></h2>
+        <div class="strip-w"><button type="button" class="sarr l" data-scroll="bg-strip:-1" aria-label="Попередні фони" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="strip" id="bg-strip" role="radiogroup" aria-label="Фон"></div><button type="button" class="sarr r" data-scroll="bg-strip:1" aria-label="Наступні фони"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
         <div class="sub-l">Візерунок <b id="pat-name"></b></div>
-        <div class="swatches" id="pat-row" role="radiogroup" aria-label="Візерунок"></div>
+        <div class="strip-w"><button type="button" class="sarr l" data-scroll="pat-strip:-1" aria-label="Попередні візерунки" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="strip pst" id="pat-strip" role="radiogroup" aria-label="Візерунок"></div><button type="button" class="sarr r" data-scroll="pat-strip:1" aria-label="Наступні візерунки"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
       </section>
 
       <section class="lv-card">
@@ -467,32 +468,57 @@ function renderScoring() {
 document.querySelectorAll("#scoring button").forEach(b => b.addEventListener("click", () => { state.scoring = b.dataset.v; persist(); renderScoring(); }));
 
 // ─── Фон і візерунок ───────────────────────────────────────────────────
-function makeSwatches(host, items, key) {
-  host.style.setProperty("--n", items.length);
-  host.innerHTML = items.map(([id, name]) => { const an = key === "grad" && THEMES[id]?.anim; return `<button type="button" class="sw${id === "none" ? " none" : ""}${an ? " anim" : ""}" role="radio" data-k="${key}" data-id="${id}" title="${esc(name)}${an ? " · рухомий фон" : ""}" aria-label="${esc(name)}${an ? ", рухомий фон" : ""}">${id === "none" ? "∅" : ""}</button>`; }).join("");
-  host.addEventListener("click", (e) => {
-    const b = e.target.closest(".sw"); if (!b) return;
-    state[key] = b.dataset.id; persist(); renderTheme();
-  });
+// Оформлення: фони (вкладки «Звичайні» / «Рухомі») і візерунки — смуги великих карток
+const STATIC_IDS = Object.keys(THEMES).filter(k => !THEMES[k].anim), ANIM_IDS = Object.keys(THEMES).filter(k => THEMES[k].anim);
+let bgTab = THEMES[state.grad]?.anim ? "a" : "s";
+$("n-s").textContent = STATIC_IDS.length; $("n-a").textContent = ANIM_IDS.length;
+function tileBtn(cls, id, name, label, attrs = "") { return `<button type="button" class="tile${cls}" role="radio" data-id="${id}" title="${esc(label)}" aria-label="${esc(label)}" aria-checked="false"${attrs}>${name}</button>`; }
+function renderStrips() {
+  const ids = bgTab === "s" ? STATIC_IDS : ANIM_IDS;
+  document.querySelectorAll("#bg-tabs button").forEach(b => { const on = b.dataset.t === bgTab; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  $("bg-strip").innerHTML = ids.map(id => { const t = THEMES[id]; return tileBtn("", id, `<span class="cap">${esc(t.name)}</span>${t.anim ? '<i class="mv"></i>' : ""}`, t.name + (t.anim ? ", рухомий фон" : "")); }).join("");
+  $("bg-strip").querySelectorAll(".tile").forEach(b => { b.style.background = THEMES[b.dataset.id].css; });
+  $("pat-strip").innerHTML = tileBtn(" none", "none", "∅", "Без візерунка") + Object.entries(PATTERNS).map(([id, p]) => tileBtn("", id, "", p.name)).join("");
+  paintStrips();
 }
-makeSwatches($("grad-row"), Object.entries(THEMES).filter(([, t]) => !t.anim).map(([id, t]) => [id, t.name]), "grad");
-makeSwatches($("anim-row"), Object.entries(THEMES).filter(([, t]) => t.anim).map(([id, t]) => [id, t.name]), "grad");
-makeSwatches($("pat-row"), [["none", "Без візерунка"], ...Object.entries(PATTERNS).map(([id, p]) => [id, p.name])], "pat");
-document.querySelectorAll('#grad-row .sw, #anim-row .sw').forEach(b => { b.style.background = THEMES[b.dataset.id].css; });
+function paintStrips() {
+  document.querySelectorAll("#bg-strip .tile").forEach(b => { const on = b.dataset.id === state.grad; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); b.tabIndex = on || (!document.querySelector("#bg-strip .tile.on") && b === b.parentElement.firstElementChild) ? 0 : -1; });
+  document.querySelectorAll("#pat-strip .tile").forEach(b => { const on = b.dataset.id === state.pat; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); b.tabIndex = on ? 0 : -1; });
+  for (const id of ["bg-strip", "pat-strip"]) $(id).querySelector(".tile.on")?.scrollIntoView({ inline: "center", block: "nearest" });
+  syncArrows();
+}
+function syncArrows() {
+  for (const id of ["bg-strip", "pat-strip"]) {
+    const el = $(id), w = el.parentElement; w.querySelector(".sarr.l").hidden = el.scrollLeft < 4; w.querySelector(".sarr.r").hidden = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+  }
+}
+function pickTile(host, key, b) { state[key] = b.dataset.id; persist(); if (key === "grad") renderStrips(); else paintStrips(); renderTheme(); }
+for (const [hostId, key] of [["bg-strip", "grad"], ["pat-strip", "pat"]]) {
+  $(hostId).addEventListener("click", (e) => { const b = e.target.closest(".tile"); if (b) pickTile($(hostId), key, b); });
+  $(hostId).addEventListener("keydown", (e) => {   // стрілки гортають вибір усередині смуги
+    const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0; if (!d) return;
+    const tiles = [...$(hostId).querySelectorAll(".tile")], i = tiles.findIndex(t => t === document.activeElement), n = tiles[Math.min(tiles.length - 1, Math.max(0, i + d))];
+    if (n) { e.preventDefault(); pickTile($(hostId), key, n); $(hostId).querySelector(".tile.on")?.focus({ preventScroll: true }); }   // смуга перемальовується, тож фокус повертаємо на вибрану картку
+  });
+  $(hostId).addEventListener("scroll", syncArrows, { passive: true });
+}
+document.querySelectorAll(".sarr[data-scroll]").forEach(b => b.addEventListener("click", () => { const [id, dir] = b.dataset.scroll.split(":"); $(id).scrollBy({ left: Number(dir) * $(id).clientWidth * .8, behavior: "smooth" }); }));
+$("bg-tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return; bgTab = b.dataset.t;
+  const ids = bgTab === "s" ? STATIC_IDS : ANIM_IDS;
+  if (!ids.includes(state.grad)) { state.grad = ids[0]; persist(); }
+  renderStrips(); renderTheme();
+});
 
 function renderTheme() {
   const grad = THEMES[state.grad];
-  document.querySelectorAll(".sw").forEach(b => { const on = state[b.dataset.k] === b.dataset.id; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
-  // Візерунки показуємо на вибраному фоні — одразу видно, як це виглядатиме разом
-  document.querySelectorAll('#pat-row .sw:not(.none)').forEach(b => {
-    const p = PATTERNS[b.dataset.id];
-    b.style.backgroundImage = `${p.bg}, ${grad.css}`;
-    b.style.backgroundSize = `${p.size}, cover`;
-  });
-  $("grad-name").textContent = grad.name + (grad.anim ? " · рухомий" : "");
+  // візерунки на вибраному фоні — одразу видно, як це виглядатиме разом
+  document.querySelectorAll("#pat-strip .tile:not(.none)").forEach(b => { const p = PATTERNS[b.dataset.id];
+    b.style.background = `${p.bg} 0 0/${p.size.split(" ").map(x => parseFloat(x) * .6 + "px").join(" ")}, ${grad.css}`; });
   $("pat-name").textContent = state.pat === "none" ? "без візерунка" : PATTERNS[state.pat].name;
   applyTheme({ grad: state.grad, pat: state.pat }, $("preview"), $("preview-pat"));
 }
+renderStrips();
 
 // ─── Опції ─────────────────────────────────────────────────────────────
 const ICON = (d) => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
